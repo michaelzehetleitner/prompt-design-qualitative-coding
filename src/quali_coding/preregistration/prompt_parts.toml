@@ -1,0 +1,340 @@
+# The parts of one request to the language model: our texts, the words that lay the prompt out,
+# and what the figure "Parts of one request" in the preregistration says about each part.
+# The order of the parts, and of the fields of one code, is in prompt_order.toml.
+#
+# The texts use these terms throughout: code, value, target text, assess.
+# Civic task text: "… whether the report shows what the code describes", because the Civic codes are not only
+# activities, contexts and interaction partners.
+# Civic: the codebook's task rule on previous and following messages is left out (table rewrite.civic),
+# because the context instruction says it.
+#
+# Keys of a part or field:
+#   section      heading printed above the part; printed once for parts of one section in a row
+#   placeholder  the part's name in the figure
+#   note         side information at the right of its row in the figure
+#   kind         same = same in all prompt settings, exp = changes with the prompt setting,
+#                text = the text to be coded and its context
+#   factor       the part appears only when this prompt factor is on: quote, reasoning, examples
+#   when         the part appears only in requests that have context ("context")
+#   text         our text: one text; or text.<dataset>, one per dataset; text.yes_no stands for the datasets
+#                listed under yes_no; or text.context and text.no_context, for requests with and without context
+#   caption      words printed before a value that comes from the codebook or the text's record
+#   format       how a code's heading is printed
+#   markers      lines printed before and after the part
+#
+# Tables after the parts and fields: rewrite (codebook lines the prompt gives in other words), correction.civic
+# (a passage of a codebook definition the prompt corrects), name.persuasion,
+# aspect.quali-trends and facet_form.quali-trends (code names and the Quali-Trends definitions).
+
+[layout]
+section = "# {}"          # heading of a section
+empty = "(none)"           # a context field without content
+yes_no = ["goemotions", "civic", "persuasion"]   # the datasets whose codes have the values Yes and No
+
+
+# System message
+
+[part.role]
+section = "Role and rules"
+placeholder = "role sentence"
+note = "same text in all prompts"
+kind = "same"
+text = "You are a trained, independent coder. For each code, you assess which of its values applies to the target text, based on the code's definition and, where given, its rules and examples."
+
+[part.general_rules]
+section = "Role and rules"
+placeholder = "general rules"
+note = "rule 1 names the context only in Civic, Persuasion for Good"
+kind = "same"
+text.context = '''
+1. Choose each code's value solely on the basis of the target text and its context, not on how often you expect that value to occur and not on the values you give the other codes. Do not add information from general knowledge and make no assumptions about the people involved.
+2. The meaning of a code and its values comes from their definitions and, where given, rules and examples, not from the everyday meaning of their names.'''
+text.no_context = '''
+1. Choose each code's value solely on the basis of the target text, not on how often you expect that value to occur and not on the values you give the other codes. Do not add information from general knowledge and make no assumptions about the people involved.
+2. The meaning of a code and its values comes from their definitions and, where given, rules and examples, not from the everyday meaning of their names.'''
+
+[part.task]
+section = "Task"
+placeholder = "task text"
+note = "one per dataset"
+kind = "same"
+text.goemotions = 'The target text is a comment. For each listed code, assess whether the author expresses the emotion it names in the target text. Any number of codes can get the value Yes, including none.'
+text.civic = 'The target text is a daily report. For each listed code, assess whether the report shows what the code describes. Any number of codes can get the value Yes, including none.'
+text.persuasion = 'The target text is a sentence from a conversation. For each listed code, assess whether the named speaker uses that persuasion strategy or dialogue act in the target text. Any number of codes can get the value Yes, including none.'
+text.quali-trends = "The target text is an interview. Each code names a facet of motivation and one aspect of it. For each listed code, assess which value the interviewee's statements on that facet support for that aspect, using the complete target text."
+
+[part.context_use]
+section = "Task"
+placeholder = "context instruction"
+note = "Civic, Persuasion for Good"
+kind = "same"
+when = "context"
+text = 'The context helps you understand the target text. Assess the codes for the target text only.'
+
+[part.task_rules]
+section = "Task"
+placeholder = "task rules"
+note = "Civic"
+kind = "same"
+caption = "Task rules"
+
+[part.values_lead]
+section = "Task"
+placeholder = "lead-in to the possible values"
+note = "same text in all prompts"
+kind = "same"
+text = 'These are the possible values you can give:'
+
+[part.values]
+section = "Task"
+placeholder = "possible values"
+note = "Yes/No datasets; Quali-Trends"
+kind = "same"
+text.yes_no = '''
+| Value | When to choose it |
+| --- | --- |
+| Yes | Choose Yes when the target text supports assigning the code. |
+| No | Choose No when the target text supports not assigning the code. |
+| not enough information | Choose not enough information if the target text gives no basis for choosing a value, or if it supports Yes and No and neither the definition nor a rule decides between them. |
+
+In every other case, choose Yes or No. If a definition or rule says which value an unclear case gets, follow it.'''
+text.quali-trends = 'The values listed with each code, or “not enough information”. Choose “not enough information” if the target text gives no basis for choosing a value, or if it supports different values and neither the definition nor a rule decides between them. In every other case, choose one of the values listed with the code. If a definition or rule says which value an unclear case gets, follow it.'
+
+[part.answer_line]
+section = "Task"
+placeholder = "answer line"
+note = "same text in all prompts"
+kind = "same"
+text = 'For each code, choose one of its possible values.'
+
+[part.codes]
+section = "Codes"
+placeholder = "codes"
+note = "one block per code"
+kind = "same"
+
+[part.quote]
+section = "How to respond"
+placeholder = "quote instruction"
+note = "only with quote"
+kind = "exp"
+factor = "quote"
+text = 'Before each value, quote the one continuous passage from the target text that most supports applying the code or choosing the value. Quote it verbatim in the original language. If there is no such passage, write “no passage”.'
+
+[part.reasoning]
+section = "How to respond"
+placeholder = "reasoning instruction"
+note = "only with reasoning"
+kind = "exp"
+factor = "reasoning"
+text = 'Before each value, give your reasoning in your own words in at most two sentences.'
+
+
+# User message
+
+[part.context]
+placeholder = "context"
+note = "Civic, Persuasion for Good; between markers"
+kind = "text"
+markers = ["<context>", "</context>"]
+# Fields of the context, printed as "caption: value". A field listed under alone is printed without a caption.
+captions.previous_report = "Previous report"
+captions.next_report = "Next report"
+captions.previous_messages = "Previous messages"
+captions.earlier_sentences_in_target_message = "Earlier sentences in the target message"
+alone = ["history_start"]
+
+[part.speaker_role]
+placeholder = "speaker role"
+note = "Persuasion for Good"
+kind = "text"
+caption = "Speaker role"
+
+[part.target_text]
+placeholder = "target text"
+note = "between start and end markers"
+kind = "text"
+markers = ["<target_text>", "</target_text>"]
+
+[part.closing]
+placeholder = "closing line"
+note = "same text in all prompts"
+kind = "same"
+text = 'Assess each code for the target text above.'
+
+
+# The fields of one code
+
+# The heading is the code's name (see "Code names" below); in Quali-Trends the facet, shared by its three codes.
+[field.heading]
+placeholder = "code name, as heading"
+note = "Quali-Trends: the facet"
+kind = "same"
+format = "## {}"
+
+[field.role]
+placeholder = "speaker role"
+note = "Persuasion for Good"
+kind = "same"
+caption = "Role"
+
+[field.aspect]
+placeholder = "aspect"
+note = "Quali-Trends"
+kind = "same"
+caption = "Aspect"
+
+[field.definition]
+placeholder = "definition"
+kind = "same"
+caption = "Definition"
+
+[field.rules]
+placeholder = "rules of the code"
+note = "where the codebook gives them"
+kind = "same"
+caption = "Rules"
+
+[field.options]
+placeholder = "possible values"
+note = "Quali-Trends; with the codebook's descriptions"
+kind = "same"
+caption = "Possible values"
+
+[field.example]
+placeholder = "example, with its value"
+note = "only with examples"
+kind = "exp"
+factor = "examples"
+caption = "Example (value: {value})"
+
+
+# Codebook lines the prompt gives in other words. An empty prompt leaves the line out.
+
+# Left out: the rule for "not enough information" under the possible values says it.
+[[rewrite.civic]]
+codebook = 'If the text remains ambiguous, nothing is coded.'
+prompt = ''
+
+# Left out: the context instruction under the task text says it, in the prompt's words ("report").
+[[rewrite.civic]]
+codebook = 'Previous or following voice- or text-message from a person can be used to contextualize the current information. This can be necessary, if the current text is otherwise unclear or ambiguous.'
+prompt = ''
+
+[[rewrite.civic]]
+codebook = 'If no topic of conversation is named, none is coded.'
+prompt = 'If the target text gives no clue to what the conversation was about, choose No for each code that names what a conversation was about.'
+
+# A passage of a Civic definition that the prompt corrects; the rest of the definition stays word for word.
+# The doubled word is an error in the original codebook. The prompt corrects it as a stated deviation; the codebook
+# file keeps the guide's wording.
+[[correction.civic]]
+codebook = 'A situation is negatively described negatively,'
+prompt = 'A situation is negatively described,'
+
+# Compared ignoring upper and lower case.
+[[rewrite.quali-trends]]
+codebook = '5 = missing = kein trend erkennbar'
+prompt = 'Wähle „not enough information“, wenn kein Trend erkennbar ist.'
+
+[[rewrite.quali-trends]]
+codebook = 'keine angabe = wird kodiert, wenn keine abhängigkeit genannt wird.'
+prompt = 'Wähle „not enough information“, wenn keine Abhängigkeit genannt wird.'
+
+[[rewrite.quali-trends]]
+codebook = 'werden unterschiedliche mittelwerte genannt, die abhängig vom zeitpunkt im semester oder kontext sind, wird missing (.) kodiert.'
+prompt = 'Wähle „not enough information“, wenn je nach Zeitpunkt im Semester oder Kontext unterschiedliche Mittelwerte genannt werden.'
+
+
+# Code names: the heading of a code and the key of its answer. The model answers under these names; scoring
+# translates them back to the internal ids. GoEmotions: the id, first letter upper case. Civic: the codebook's
+# label, first letter upper case. Persuasion for Good and Quali-Trends: the tables below.
+
+# Persuasion for Good, by internal id.
+[name.persuasion]
+"persuader:logical-appeal" = "Appeal to logic"
+"persuader:emotion-appeal" = "Appeal to emotion"
+"persuader:credibility-appeal" = "Appeal to credibility"
+"persuader:foot-in-the-door" = "Small request first (foot in the door)"
+"persuader:self-modeling" = "Persuader as role model"
+"persuader:personal-story" = "Personal story"
+"persuader:donation-information" = "Information about donating"
+"persuader:source-related-inquiry" = "Question about knowing the charity"
+"persuader:task-related-inquiry" = "Question about interest in the charity"
+"persuader:personal-related-inquiry" = "Question about personal donation experience"
+"persuader:proposition-of-donation" = "Proposal to donate"
+"persuader:ask-donation-amount" = "Question about the donation amount"
+"persuader:confirm-donation" = "Confirmation of the donation amount"
+"persuader:ask-donate-more" = "Request to donate more"
+"persuader:positive-to-inquiry" = "Positive reply to a question"
+"persuader:negative-to-inquiry" = "Negative reply to a question"
+"persuader:neutral-to-inquiry" = "Neutral reply to a question"
+"persuader:comment-partner" = "Comment on the partner's statement"
+"persuader:thank" = "Thanks"
+"persuader:you-are-welcome" = "Reply to thanks"
+"persuader:ask-not-donate-reason" = "Question about the reason for not donating"
+"persuader:greeting" = "Greeting"
+"persuader:closing" = "Closing"
+"persuader:acknowledgement" = "Acknowledgement"
+"persuader:praise-user" = "Praise for the partner"
+"persuader:off-task" = "Off-task remark"
+"persuadee:ask-org-info" = "Question about the charity"
+"persuadee:ask-donation-procedure" = "Question about how to donate"
+"persuadee:agree-donation" = "Agreement to donate"
+"persuadee:disagree-donation" = "Refusal to donate"
+"persuadee:disagree-donation-more" = "Refusal to donate more"
+"persuadee:provide-donation-amount" = "Statement of the donation amount"
+"persuadee:confirm-donation" = "Confirmation of the donation amount"
+"persuadee:positive-reaction-to-donation" = "Positive opinion on donating"
+"persuadee:neutral-reaction-to-donation" = "Neutral opinion on donating"
+"persuadee:negative-reaction-to-donation" = "Negative opinion on donating"
+"persuadee:positive-to-inquiry" = "Positive reply to a question"
+"persuadee:negative-to-inquiry" = "Negative reply to a question"
+"persuadee:neutral-to-inquiry" = "Neutral reply to a question"
+"persuadee:ask-persuader-donation-intention" = "Question whether the persuader will donate"
+"persuadee:task-related-inquiry" = "Question about the charity or the task"
+"persuadee:personal-related-inquiry" = "Question about personal donation experience"
+"persuadee:acknowledgement" = "Acknowledgement"
+"persuadee:greeting" = "Greeting"
+"persuadee:closing" = "Closing"
+"persuadee:thank" = "Thanks"
+"persuadee:you-are-welcome" = "Reply to thanks"
+"persuadee:off-task" = "Off-task remark"
+
+# Quali-Trends: a code is one aspect of one facet. The facet is the part of the codebook label after " · ";
+# the code's name is "<facet>: <aspect>". The definitions are the study's
+# wording based on the coding guide.
+# The aspects in the coding guide's order, which is also their order within a facet in the prompt. id is the
+# aspect part of the internal id; codebook is the codebook's definition the template was made from (the build
+# stops if the codebook says something else); definition names the facet through its form below.
+[[aspect.quali-trends]]
+id = "durchschnitt"
+name = "Mittelwert"
+codebook = "Durchschnittliches Gefühl der Facette über den Semesterverlauf."
+definition = "Durchschnittliches Gefühl {form} über den Semesterverlauf."
+
+[[aspect.quali-trends]]
+id = "trend"
+name = "Veränderung"
+codebook = "Gefühlte Veränderung des Mittelwerts über das Semester."
+definition = "Gefühlte Veränderung des Mittelwerts {form} über das Semester."
+
+[[aspect.quali-trends]]
+id = "kontextabhaengigkeit"
+name = "Veranstaltungsabhängigkeit"
+codebook = "Abhängigkeit der Empfindungen über das Semester von der Veranstaltung/ den Inhalten/ der Methode / Prüfung."
+definition = "Abhängigkeit der Empfindungen {form} über das Semester von der Veranstaltung/ den Inhalten/ der Methode / Prüfung."
+
+# How a definition names each facet, by facet name.
+[facet_form.quali-trends]
+"Kontrolle aktuelle Lernsituation" = "von Kontrolle der aktuellen Lernsituation"
+"Freude" = "von Freude"
+"Frustration" = "von Frustration"
+"Langeweile" = "von Langeweile"
+"Erfolgserwartung" = "von Erfolgserwartung"
+"Intrinsischer Wert" = "von intrinsischem Wert"
+"Persönliche Wichtigkeit" = "von persönlicher Wichtigkeit"
+"Nützlichkeitswert" = "von Nützlichkeitswert"
+"Opportunitätskosten" = "von Opportunitätskosten"
+"Anstrengungskosten" = "von Anstrengungskosten"
+"Geleistete Anstrengung" = "von geleisteter Anstrengung"

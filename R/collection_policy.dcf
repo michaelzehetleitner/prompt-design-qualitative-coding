@@ -1,0 +1,23 @@
+Study-Model: gpt-6-luna
+Study-Reasoning-Effort: none
+Runs-Per-Prompt: 1
+Pilot-Answer-Token-Cap: 16384
+Main-Answer-Token-Cap-Factor: 2
+Main-Answer-Token-Cap: 16384
+Main-Requests-Per-Upload-File: 1000
+Civic-Minimum-Yes-Reports: 15
+Response-Max-Retries: 2
+Repair-Before-Retry: TRUE
+Not-Run-Max-Resends: 1
+Delete-Files-At-Provider: TRUE
+Civic-Context: adjacent-reports
+GoEmotions-Votes-For-An-Emotion: 3
+GoEmotions-Comments-Per-Emotion: 80
+GoEmotions-Neutral-Comments: 500
+Persuasion-Sentences-Per-Label: 80
+Grouping-Levels: single, quarters, halves, all
+Preregistration-DOI: https://doi.org/10.5281/zenodo.24651434
+Preregistration-Published:
+Preregistration-Output: html
+Data-Origin: synthetic
+Comparison-Delta-Percentage-Points: 2

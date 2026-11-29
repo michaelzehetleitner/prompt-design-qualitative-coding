@@ -1,0 +1,2186 @@
+{
+  "schema_version": 2,
+  "dataset": "civic-identity",
+  "source_directory": "Civic",
+  "tasks": [
+    {
+      "id": "content",
+      "label": "Content coding",
+      "coding_target": "Bedeutungstragendes Wort oder Sinneinheit im Tagesbericht",
+      "input_unit": "Tagesbericht der Person",
+      "context": "Vorherige oder folgende Sprach- oder Textnachrichten derselben Person können zur Klärung dienen.",
+      "outputs": [
+        {
+          "id": "coded_units",
+          "type": "coded-units",
+          "required": true,
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "General Coding Guidelines"
+          }
+        }
+      ],
+      "release": "Reliability enthält Einzelkodierungen mit Sinneinheitsnummern. Konsens fasst die Codes pro Tagesbericht zusammen. Exakte Zeichenpositionen sind in diesen Dateien nicht ausgewiesen.",
+      "groups": [
+        {
+          "id": "context",
+          "label": "Context"
+        },
+        {
+          "id": "interaction",
+          "label": "Interaction"
+        },
+        {
+          "id": "activity",
+          "label": "Activity"
+        },
+        {
+          "id": "emotion",
+          "label": "Emotion"
+        },
+        {
+          "id": "topic",
+          "label": "Topic"
+        },
+        {
+          "id": "identity",
+          "label": "Identity"
+        },
+        {
+          "id": "motivation",
+          "label": "Motivation"
+        },
+        {
+          "id": "response",
+          "label": "Response"
+        },
+        {
+          "id": "education",
+          "label": "Educational contexts",
+          "parent": "context",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 5"
+          }
+        },
+        {
+          "id": "commitment",
+          "label": "Identity-relevant behavior for commitment",
+          "parent": "activity",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 18"
+          }
+        },
+        {
+          "id": "political-behaviour",
+          "label": "Political behaviour",
+          "parent": "commitment",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 20"
+          }
+        },
+        {
+          "id": "apolitical-behaviour",
+          "label": "Apolitical behaviour",
+          "parent": "commitment",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 24"
+          }
+        },
+        {
+          "id": "exploration",
+          "label": "Identity-relevant behavior for exploration",
+          "parent": "activity",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 28"
+          }
+        },
+        {
+          "id": "targeted-exploration",
+          "label": "Targeted exploration",
+          "parent": "exploration",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 31"
+          }
+        }
+      ],
+      "options": [
+        {
+          "code": "leisure",
+          "label": "Leisure time",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 4 (Leisure time)"
+          },
+          "dataset_codes": {
+            "consensus": "conLeis",
+            "rater_1": "ileisure",
+            "rater_2": "eleisure"
+          },
+          "definition": {
+            "text": "Leisure time includes all places that are not associated with work, educational institutions or media. \n\tA specific place must be named (e.g. in the supermarket). Alternatively, a clear reference must be made to leisure time (see example on the right). \n\tOther exceptions include phrases such as: \n\t‘I was out and about...’, ‘we were hanging out’. These are also considered leisure time.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 4 (Leisure time), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I was hanging out with friends.“",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 4 (Leisure time), Example, Typical"
+              },
+              "input": "I was hanging out with friends.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "leisure"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“During my break, I thought about the topics of the European election.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 4 (Leisure time), Example, Atypical"
+              },
+              "input": "During my break, I thought about the topics of the European election.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "leisure"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "context"
+        },
+        {
+          "code": "school",
+          "label": "School",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 5 (School)"
+          },
+          "dataset_codes": {
+            "consensus": "conSchool",
+            "rater_1": "ischool",
+            "rater_2": "eschool"
+          },
+          "definition": {
+            "text": "Coded when schools or rooms in the school are mentioned. It is coded for pupils and teachers. For teachers, work is also coded.\nIf school is not mentioned, but context or activities clearly imply school, it can also be coded (see Atypical Example on the right).",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 5 (School), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“So, I am working in an elementary school.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 5 (School), Example, Typical"
+              },
+              "input": "So, I am working in an elementary school.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "school"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Today, I was again actively engaged in the school routine.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 5 (School), Example, Atypical"
+              },
+              "input": "Today, I was again actively engaged in the school routine.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "school"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "education"
+        },
+        {
+          "code": "university",
+          "label": "University",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 6 (University)"
+          },
+          "dataset_codes": {
+            "consensus": "conUni",
+            "rater_1": "iuni",
+            "rater_2": "euni"
+          },
+          "definition": {
+            "text": "Coded when university or rooms in it are mentioned. If university is not mentioned, but context or activities clearly imply university, it can also be coded (see Atypical Example right). \nUniversity excursions are coded as university.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 6 (University), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“During my university seminar for my teacher education study.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 6 (University), Example, Typical"
+              },
+              "input": "During my university seminar for my teacher education study.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "university"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Visiting a lecture with my friends.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 6 (University), Example, Atypical"
+              },
+              "input": "Visiting a lecture with my friends.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "university"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "education"
+        },
+        {
+          "code": "media",
+          "label": "(Social) Media",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 7 ((Social) Media)"
+          },
+          "dataset_codes": {
+            "consensus": "conMedia",
+            "rater_1": "ism",
+            "rater_2": "esm"
+          },
+          "definition": {
+            "text": "The person mentions the use of traditional or social media. The specific activity is irrelevant (from passively consuming to actively informing).\nOnline seminars are not included.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 7 ((Social) Media), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I read the news online.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 7 ((Social) Media), Example, Typical"
+              },
+              "input": "I read the news online.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "media"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“I explored the election programs of parties running for national parliament.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 7 ((Social) Media), Example, Atypical"
+              },
+              "input": "I explored the election programs of parties running for national parliament.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "media"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "context"
+        },
+        {
+          "code": "work",
+          "label": "Work",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 8 (Work)"
+          },
+          "dataset_codes": {
+            "consensus": "conWork",
+            "rater_1": "iwork",
+            "rater_2": "ework"
+          },
+          "definition": {
+            "text": "Coded when one’s workplace is mentioned or the context clearly implies a person’s workplace. \nInternships count as work. Voluntary activities, such as voluntary tutoring or working in a civil association, are not considered work, but are coded as civic engagement. If the tutoring is not provided on a voluntary basis, it counts as work. \nThis category can be assigned next to school if the person is a teacher (see example on the right).",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 8 (Work), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Political discussions at work.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 8 (Work), Example, Typical"
+              },
+              "input": "Political discussions at work.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "work"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“I was at school in the morning. However, many teachers were sick, so the teachers’ room was empty and provided little opportunity to chat.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 8 (Work), Example, Atypical"
+              },
+              "input": "I was at school in the morning. However, many teachers were sick, so the teachers’ room was empty and provided little opportunity to chat.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "work"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "context"
+        },
+        {
+          "code": "friends",
+          "label": "Friends",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 10 (Friends)"
+          },
+          "dataset_codes": {
+            "consensus": "intFriend",
+            "rater_1": "ifrie",
+            "rater_2": "efrie"
+          },
+          "definition": {
+            "text": "Friends are named as interaction partners. The friendship must be mentioned. If only fellow students or colleagues are mentioned, they are not counted as friends.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 10 (Friends), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I was out and about with friends.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 10 (Friends), Example, Typical"
+              },
+              "input": "I was out and about with friends.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "friends"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "partner",
+          "label": "Partner/boy- or girlfriend",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 11 (Partner/boy- or girlfriend)"
+          },
+          "dataset_codes": {
+            "consensus": "intLove",
+            "rater_1": "ilove",
+            "rater_2": "elove"
+          },
+          "definition": {
+            "text": "Persons with whom one is in a romantic relationship. To differentiate between friends and romantic partners (in German: Freund vs. mein Freund), the possessive pronoun “my” (= mein) must be specified.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 11 (Partner/boy- or girlfriend), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I went out for dinner with my girlfriend.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 11 (Partner/boy- or girlfriend), Example, Typical"
+              },
+              "input": "I went out for dinner with my girlfriend.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "partner"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "family",
+          "label": "Family",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 12 (Family)"
+          },
+          "dataset_codes": {
+            "consensus": "intFam",
+            "rater_1": "ifam",
+            "rater_2": "efam"
+          },
+          "definition": {
+            "text": "Blood relatives or parents-in-law are mentioned as interaction partners.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 12 (Family), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today I talked a lot with my parents about politics.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 12 (Family), Example, Typical"
+              },
+              "input": "Today I talked a lot with my parents about politics.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "family"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "housemates",
+          "label": "Roomates",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 13 (Roomates)"
+          },
+          "dataset_codes": {
+            "consensus": "intLiv",
+            "rater_1": "iwg",
+            "rater_2": "ewg"
+          },
+          "definition": {
+            "text": "Flatmates or other persons who live with the respondent but are not related are named as interaction partners.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 13 (Roomates), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today I felt like an active part when I talked with my roommates about current political events at the breakfast table.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 13 (Roomates), Example, Typical"
+              },
+              "input": "Today I felt like an active part when I talked with my roommates about current political events at the breakfast table.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "housemates"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "colleagues",
+          "label": "Colleagues",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 14 (Colleagues)"
+          },
+          "dataset_codes": {
+            "consensus": "intColl",
+            "rater_1": "icoll",
+            "rater_2": "ecoll"
+          },
+          "definition": {
+            "text": "Persons from an educational or work context are named as interaction partners. No distinction is made regarding hierarchy; therefore, supervisors are also considered colleagues. Exception: If the interaction partner is clearly a teacher, this is coded separately under Teachers.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 14 (Colleagues), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today after university, I was in the canteen with a few fellow students.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 14 (Colleagues), Example, Typical"
+              },
+              "input": "Today after university, I was in the canteen with a few fellow students.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "colleagues"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "teachers",
+          "label": "Teachers",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 15 (Teachers)"
+          },
+          "dataset_codes": {
+            "consensus": "intTeach",
+            "rater_1": "iteach",
+            "rater_2": "eteach"
+          },
+          "definition": {
+            "text": "Educators are named as interaction partners. No distinction is made between teachers in secondary and tertiary education (e.g., schoolteachers vs. professors).",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 15 (Teachers), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Our linguistics professor asked us for our opinion on his lecture today.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 15 (Teachers), Example, Typical"
+              },
+              "input": "Our linguistics professor asked us for our opinion on his lecture today.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "teachers"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "clients",
+          "label": "Clients",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 16 (Clients)"
+          },
+          "dataset_codes": {
+            "consensus": "intClien",
+            "rater_1": "iclient",
+            "rater_2": "eclient"
+          },
+          "definition": {
+            "text": "Persons for whom a service is provided are named as interaction partners. This can span various areas: from pupils/students and patients to customers in a store.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 16 (Clients), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I thought about how important it is to be democratic in today’s society with my class.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 16 (Clients), Example, Typical"
+              },
+              "input": "I thought about how important it is to be democratic in today’s society with my class.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "clients"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "acquaintances",
+          "label": "Acquaintances",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 17 (Acquaintances)"
+          },
+          "dataset_codes": {
+            "consensus": "intRand",
+            "rater_1": "irandom",
+            "rater_2": "erandom"
+          },
+          "definition": {
+            "text": "Non-specified or unknown persons are named as interaction partners. If multiple persons are mentioned but it is unclear with whom the interaction specifically took place, it is also coded as Acquaintances.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 17 (Acquaintances), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today I was at school early; there I talked with both teachers and students.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 17 (Acquaintances), Example, Typical"
+              },
+              "input": "Today I was at school early; there I talked with both teachers and students.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "acquaintances"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "interaction"
+        },
+        {
+          "code": "environmental_stimulus",
+          "label": "Environmental stimulus",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 19 (Environmental stimulus)"
+          },
+          "dataset_codes": {
+            "consensus": "enviro",
+            "rater_1": "ienv",
+            "rater_2": "eenvi"
+          },
+          "definition": {
+            "text": "Environmental stimulus includes circumstances that the person did not actively seek out. They simply happened or they were confronted with them.\nIf it is unclear whether the person was active or passive, environmental stimulus is coded.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 19 (Environmental stimulus), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I have seen an election poster.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 19 (Environmental stimulus), Example, Typical"
+              },
+              "input": "I have seen an election poster.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "environmental_stimulus"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "commitment"
+        },
+        {
+          "code": "formal_participation",
+          "label": "Formal participation",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 20 (Formal participation)"
+          },
+          "dataset_codes": {
+            "consensus": "behForm",
+            "rater_1": "iform",
+            "rater_2": "eformal"
+          },
+          "definition": {
+            "text": "Formal participation includes activities related to traditional political institutions or persons. This may include voting, visiting institutions, party membership, etc. The activity can be explicitly named or implied.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 20 (Formal participation), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“In the evening, I attended a town hall meeting.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 20 (Formal participation), Example, Typical"
+              },
+              "input": "In the evening, I attended a town hall meeting.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "formal_participation"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "„Voted by mail.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 20 (Formal participation), Example, Atypical"
+              },
+              "input": "Voted by mail.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "formal_participation"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "political-behaviour"
+        },
+        {
+          "code": "activism",
+          "label": "Activism",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 21 (Activism)"
+          },
+          "dataset_codes": {
+            "consensus": "behActive",
+            "rater_1": "iactive",
+            "rater_2": "eactiv"
+          },
+          "definition": {
+            "text": "Activism involves extra-parliamentary behavior aimed at representing an opinion or effecting change in society. All scales are considered (from placing flowers memorials to organizing demonstrations). The activity can be explicitly named or implied.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 21 (Activism), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today, my girlfriend and I placed flowers and a grave candle at a Stolperstein. “",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 21 (Activism), Example, Typical"
+              },
+              "input": "Today, my girlfriend and I placed flowers and a grave candle at a Stolperstein.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "activism"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Demonstrations”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 21 (Activism), Example, Atypical"
+              },
+              "input": "Demonstrations",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "activism"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "political-behaviour"
+        },
+        {
+          "code": "civic_engagement",
+          "label": "Civic engagement",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 22 (Civic engagement)"
+          },
+          "dataset_codes": {
+            "consensus": "behCiveng",
+            "rater_1": "iciveng",
+            "rater_2": "eciveng"
+          },
+          "definition": {
+            "text": "Civic engagement includes behavior aimed at: (1) voluntary activities (e.g., in an association), or (2) helping activities for persons outside the family environment (e.g., helping someone cross the street, donations). The person must act actively and perform the activity alongside their “normal” work (e.g., “keeping the economy running” is not civic engagement) or explicitly highlight the engaged aspect (e.g., working in a non-profit association).",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 22 (Civic engagement), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I helped elderly people with gardening, i.e., neighborhood help.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 22 (Civic engagement), Example, Typical"
+              },
+              "input": "I helped elderly people with gardening, i.e., neighborhood help.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "civic_engagement"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Active in the association.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 22 (Civic engagement), Example, Atypical"
+              },
+              "input": "Active in the association.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "civic_engagement"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "commitment"
+        },
+        {
+          "code": "studying",
+          "label": "Studying",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 23 (Studying)"
+          },
+          "dataset_codes": {
+            "consensus": "behStudy",
+            "rater_1": "ilearn",
+            "rater_2": "elearn"
+          },
+          "definition": {
+            "text": "Studying includes theoretical and practical learning and the practicing of theory and skills. Taking exams does not count as studying per se, unless the person is actively engaging with the material and not just reproducing what has been learned.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 23 (Studying), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today, I met with a friend to study together for the approaching university exams.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 23 (Studying), Example, Typical"
+              },
+              "input": "Today, I met with a friend to study together for the approaching university exams.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "studying"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“I was in the library today with many other students... everyone is currently studying for exams.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 23 (Studying), Example, Atypical"
+              },
+              "input": "I was in the library today with many other students... everyone is currently studying for exams.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "studying"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "commitment"
+        },
+        {
+          "code": "teaching",
+          "label": "Teaching",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 24 (Teaching)"
+          },
+          "dataset_codes": {
+            "consensus": "behTeach",
+            "rater_1": "ilehren",
+            "rater_2": "elehren"
+          },
+          "definition": {
+            "text": "Teaching includes activities in which the person actively teaches or passes on knowledge (e.g., tutoring). It is important to name the activity; it is not enough to say that one was at school as a teacher today.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 24 (Teaching), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I voluntarily helped an acquaintance with math for her vocational diploma (Fachabi).”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 24 (Teaching), Example, Typical"
+              },
+              "input": "I voluntarily helped an acquaintance with math for her vocational diploma (Fachabi).",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "teaching"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "apolitical-behaviour"
+        },
+        {
+          "code": "sports",
+          "label": "Sports",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 25 (Sports)"
+          },
+          "dataset_codes": {
+            "consensus": "behSport",
+            "rater_1": "isport",
+            "rater_2": "sport"
+          },
+          "definition": {
+            "text": "Physical or athletic activities are named.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 25 (Sports), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I met my sister for swimming.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 25 (Sports), Example, Typical"
+              },
+              "input": "I met my sister for swimming.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "sports"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Today I went shopping and to the gym and that was it.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 25 (Sports), Example, Atypical"
+              },
+              "input": "Today I went shopping and to the gym and that was it.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "sports"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "apolitical-behaviour"
+        },
+        {
+          "code": "shopping",
+          "label": "Shopping",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 26 (Shopping)"
+          },
+          "dataset_codes": {
+            "consensus": "behShop",
+            "rater_1": "ishop",
+            "rater_2": "eshop"
+          },
+          "definition": {
+            "text": "Shopping is named as an activity.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 26 (Shopping), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Went shopping.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 26 (Shopping), Example, Typical"
+              },
+              "input": "Went shopping.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "shopping"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "apolitical-behaviour"
+        },
+        {
+          "code": "other_activity",
+          "label": "Other",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 27 (Other)"
+          },
+          "dataset_codes": {
+            "consensus": "behOther",
+            "rater_1": "iother",
+            "rater_2": "eother"
+          },
+          "definition": {
+            "text": "Unspecified activities or idiosyncratic activities. If the person performed an activity but it is unclear what exactly was meant, this category is assigned.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 27 (Other), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I was at a night flea market, so it was something social after all.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 27 (Other), Example, Typical"
+              },
+              "input": "I was at a night flea market, so it was something social after all.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "other_activity"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "apolitical-behaviour"
+        },
+        {
+          "code": "passive_information_seeking",
+          "label": "Reading and passive information-seeking",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 29 (Reading and passive information-seeking)"
+          },
+          "dataset_codes": {
+            "consensus": "behRead",
+            "rater_1": "iread",
+            "rater_2": "eread"
+          },
+          "definition": {
+            "text": "Reading and passive information-seeking, such as watching television, is named. The person is not yet actively searching for content but shows exploratory behavior. The person either saw the content by chance, or it is unclear whether they sought it out actively.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 29 (Reading and passive information-seeking), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I saw videos about how people shouldn't vote for the AfD and I wondered what the best way would be to go about that.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 29 (Reading and passive information-seeking), Example, Typical"
+              },
+              "input": "I saw videos about how people shouldn't vote for the AfD and I wondered what the best way would be to go about that.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "passive_information_seeking"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“I listened to anti-fascist music.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 29 (Reading and passive information-seeking), Example, Atypical"
+              },
+              "input": "I listened to anti-fascist music.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "passive_information_seeking"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "exploration"
+        },
+        {
+          "code": "conversation",
+          "label": "Conversations and discussions",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 30 (Conversations and discussions)"
+          },
+          "dataset_codes": {
+            "consensus": "behDis",
+            "rater_1": "idiscuss",
+            "rater_2": "edis"
+          },
+          "definition": {
+            "text": "Conversations and discussions include activities in which the person talks with others. An interaction partner does not have to be directly named. However, it must be clear that it is a conversation and not a monologue or one-sided storytelling (e.g., Teaching).",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 30 (Conversations and discussions), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I perceived myself as an active part of society today when I talked about political topics with fellow students.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 30 (Conversations and discussions), Example, Typical"
+              },
+              "input": "I perceived myself as an active part of society today when I talked about political topics with fellow students.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "conversation"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "exploration"
+        },
+        {
+          "code": "active_information_seeking",
+          "label": "Active search",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 32 (Active search)"
+          },
+          "dataset_codes": {
+            "consensus": "expl",
+            "rater_1": "iexpl",
+            "rater_2": "eexpl"
+          },
+          "definition": {
+            "text": "The person actively searches for relevant content or mentions intentional exploratory behavior. The topic may vary.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 32 (Active search), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I informed myself politically today.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 32 (Active search), Example, Typical"
+              },
+              "input": "I informed myself politically today.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "active_information_seeking"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Today I collected information for a school project.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 32 (Active search), Example, Atypical"
+              },
+              "input": "Today I collected information for a school project.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "active_information_seeking"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "targeted-exploration"
+        },
+        {
+          "code": "reflection",
+          "label": "Reflection",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 33 (Reflection)"
+          },
+          "dataset_codes": {
+            "consensus": "behThink",
+            "rater_1": "ithink",
+            "rater_2": "ethink"
+          },
+          "definition": {
+            "text": "The person thinks or reflects on a topic or its meaning.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 33 (Reflection), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Yesterday, I thought about a conversation I had with friends last night.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 33 (Reflection), Example, Typical"
+              },
+              "input": "Yesterday, I thought about a conversation I had with friends last night.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "reflection"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Saw and analyzed a political campaign poster.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 33 (Reflection), Example, Atypical"
+              },
+              "input": "Saw and analyzed a political campaign poster.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "reflection"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "targeted-exploration"
+        },
+        {
+          "code": "positive",
+          "label": "Positive",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 35 (Positive)"
+          },
+          "dataset_codes": {
+            "consensus": "posem",
+            "rater_1": "iposemo",
+            "rater_2": "eposem"
+          },
+          "definition": {
+            "text": "A situation is positively described, for example, by naming positive emotions such as joy. The emotions must be explicitly named. If only implicit emotions are mentioned (e.g., word choice suggests emotion) or if the emotions in the description of a situation contradict each other, it is not coded.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 35 (Positive), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“We celebrated a friend's birthday. Accordingly, there was a good atmosphere.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 35 (Positive), Example, Typical"
+              },
+              "input": "We celebrated a friend's birthday. Accordingly, there was a good atmosphere.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "positive"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“It was exciting to hear how different the opinions were, and I found the conversation very enriching.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 35 (Positive), Example, Atypical"
+              },
+              "input": "It was exciting to hear how different the opinions were, and I found the conversation very enriching.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "positive"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "emotion"
+        },
+        {
+          "code": "negative",
+          "label": "Negative",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 36 (Negative)"
+          },
+          "dataset_codes": {
+            "consensus": "negem",
+            "rater_1": "inegemo",
+            "rater_2": "enegem"
+          },
+          "definition": {
+            "text": "A situation is negatively described negatively, for example, by naming negative emotions such as frustration. The emotions must be explicitly named. If only implicit emotions are mentioned (e.g., word choice suggests emotion) or if the emotions in the description of a situation contradict each other, it is not coded.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 36 (Negative), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today I was at a demonstration. Generally, I was familiar with the topic. At the same time, it was frustrating, which made me feel uncertain about my role. “",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 36 (Negative), Example, Typical"
+              },
+              "input": "Today I was at a demonstration. Generally, I was familiar with the topic. At the same time, it was frustrating, which made me feel uncertain about my role.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "negative"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“We expressed our horror about it, especially since children were attacked—a group of people in need of special protection and care.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 36 (Negative), Example, Atypical"
+              },
+              "input": "We expressed our horror about it, especially since children were attacked—a group of people in need of special protection and care.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "negative"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "emotion"
+        },
+        {
+          "code": "political",
+          "label": "Politics",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 38 (Politics)"
+          },
+          "dataset_codes": {
+            "consensus": "topPol",
+            "rater_1": "ipolitic",
+            "rater_2": "epolitic"
+          },
+          "definition": {
+            "text": "Politics as a topic can refer to conversations, lectures, (social) media, reflection, etc.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 38 (Politics), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“In a discussion with friends about politics.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 38 (Politics), Example, Typical"
+              },
+              "input": "In a discussion with friends about politics.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "political"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "topic"
+        },
+        {
+          "code": "societal",
+          "label": "Societal",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 39 (Societal)"
+          },
+          "dataset_codes": {
+            "consensus": "topSoc",
+            "rater_1": "isociety",
+            "rater_2": "esociety"
+          },
+          "definition": {
+            "text": "Societal as a topic can refer to conversations, lectures, (social) media, reflection, etc.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 39 (Societal), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“During philosophy, we talked about the different aspects of human life.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 39 (Societal), Example, Typical"
+              },
+              "input": "During philosophy, we talked about the different aspects of human life.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "societal"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "topic"
+        },
+        {
+          "code": "other_topic",
+          "label": "Other",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 40 (Other)"
+          },
+          "dataset_codes": {
+            "consensus": "topOther",
+            "rater_1": "isonstiges",
+            "rater_2": "esonst"
+          },
+          "definition": {
+            "text": "Other as a topic can refer to conversations, lectures, (social) media, reflection, etc. It includes all topics that do not fall under politics or society, such as personal matters.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 40 (Other), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“When thinking about my future”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 40 (Other), Example, Typical"
+              },
+              "input": "When thinking about my future",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "other_topic"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "topic"
+        },
+        {
+          "code": "belonging",
+          "label": "Sense of belonging",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 42 (Sense of belonging)"
+          },
+          "dataset_codes": {
+            "consensus": "pid",
+            "rater_1": "icom",
+            "rater_2": "ecomit"
+          },
+          "definition": {
+            "text": "Coded when the person states that they felt like an active member of society or an active part. The statement aims at personal identity. Can be coded together with Sense of connectedness if a group reference is also mentioned.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 42 (Sense of belonging), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Like every day lately, there were political conversations again in which I felt like an active part of society.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 42 (Sense of belonging), Example, Typical"
+              },
+              "input": "Like every day lately, there were political conversations again in which I felt like an active part of society.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "belonging"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“Today there was a volleyball tournament at my school where I participated, and that's when I felt that way.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 42 (Sense of belonging), Example, Atypical"
+              },
+              "input": "Today there was a volleyball tournament at my school where I participated, and that's when I felt that way.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "belonging"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "identity"
+        },
+        {
+          "code": "connectedness",
+          "label": "Sense of connectedness",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 43 (Sense of connectedness)"
+          },
+          "dataset_codes": {
+            "consensus": "socid",
+            "rater_1": "isocid",
+            "rater_2": "esocid"
+          },
+          "definition": {
+            "text": "Coded when the person states that they feel they belong to a group (e.g., circle of friends, sports team, professional group, ...). Also coded if a communal moment is mentioned as relevant for the day. Can be coded together with Sense of belonging if individual commitment is recognizable.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 43 (Sense of connectedness), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I took part in a choir project and was thus active together with others to promote music.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 43 (Sense of connectedness), Example, Typical"
+              },
+              "input": "I took part in a choir project and was thus active together with others to promote music.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "connectedness"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "atypical",
+              "text": "“I felt like an active part of society today when I was at work, my part-time job in the tourism industry; it was about current events, and I am in a lot of contact with different people and yes.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 43 (Sense of connectedness), Example, Atypical"
+              },
+              "input": "I felt like an active part of society today when I was at work, my part-time job in the tourism industry; it was about current events, and I am in a lot of contact with different people and yes.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "connectedness"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "identity"
+        },
+        {
+          "code": "internal",
+          "label": "Internal motivation",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 45 (Internal motivation)"
+          },
+          "dataset_codes": {
+            "consensus": "motivated",
+            "rater_1": "iim",
+            "rater_2": "eim"
+          },
+          "definition": {
+            "text": "Values, beliefs, or interests are actively named as reasons for the activity.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 45 (Internal motivation), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Since I am interested in the aforementioned topic, it was possible for me to participate in the discussion.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 45 (Internal motivation), Example, Typical"
+              },
+              "input": "Since I am interested in the aforementioned topic, it was possible for me to participate in the discussion.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "internal"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "motivation"
+        },
+        {
+          "code": "external",
+          "label": "External motivation",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 46 (External motivation)"
+          },
+          "dataset_codes": {
+            "consensus": "extmotivated",
+            "rater_1": "iem",
+            "rater_2": "eem"
+          },
+          "definition": {
+            "text": "A sense of duty and external factors are actively named as reasons for activity.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 46 (External motivation), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I had a conversation with my younger brother about the next election, if and which party he should vote. I had the feeling that it is my obligation to talk with him about such topics.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 46 (External motivation), Example, Typical"
+              },
+              "input": "I had a conversation with my younger brother about the next election, if and which party he should vote. I had the feeling that it is my obligation to talk with him about such topics.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "external"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "motivation"
+        },
+        {
+          "code": "private_reasons",
+          "label": "Private reasons",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 47 (Private reasons)"
+          },
+          "dataset_codes": {
+            "consensus": "privatereason",
+            "rater_1": "ipg",
+            "rater_2": "epriv"
+          },
+          "definition": {
+            "text": "A reason for inactivity is named. This must be clearly recognizable through linguistic markers such as “because,” “since,” etc. Additional activities can be coded if they are considered a reason for inactivity (e.g., “because I had to study” is coded as both Private reasons for inactivity and Studying).",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 47 (Private reasons), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“Today I was sick and that's why I didn't feel like such an active member.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 47 (Private reasons), Example, Typical"
+              },
+              "input": "Today I was sick and that's why I didn't feel like such an active member.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "private_reasons"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "motivation"
+        },
+        {
+          "code": "chosen_break",
+          "label": "Chosen break",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S3, row 48 (Chosen break)"
+          },
+          "dataset_codes": {
+            "consensus": "activereason",
+            "rater_1": "iverzicht",
+            "rater_2": "everzicht"
+          },
+          "definition": {
+            "text": "The conscious decision to stay away from identity-relevant behaviors and situations is mentioned as the reason for “not feeling” like an active part.",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "Table S3, row 48 (Chosen break), Definition"
+            }
+          },
+          "examples": [
+            {
+              "kind": "typical",
+              "text": "“I am currently trying to avoid the political topic a bit because it repeatedly highlights the importance of the upcoming federal election to me and the future makes me anxious in this regard. It gives me a somewhat oppressive feeling.”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Table S3, row 48 (Chosen break), Example, Typical"
+              },
+              "input": "I am currently trying to avoid the political topic a bit because it repeatedly highlights the importance of the upcoming federal election to me and the future makes me anxious in this regard. It gives me a somewhat oppressive feeling.",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "chosen_break"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "motivation"
+        },
+        {
+          "code": "no_civic_moment",
+          "label": "not felt",
+          "label_source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Exclusion of Rows ‘Not Felt’, first paragraph"
+          },
+          "dataset_codes": {
+            "consensus": "notfelt",
+            "rater_1": "ing",
+            "rater_2": "eng"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "kind": "illustrative",
+              "text": "“I did not feel like an active person today, because I was sick and lying at home”",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Exclusion of Rows ‘Not Felt’, first paragraph"
+              },
+              "input": "I did not feel like an active person today, because I was sick and lying at home",
+              "expected": {
+                "coded_units": [
+                  {
+                    "codes": [
+                      "no_civic_moment"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "we coded “not felt” in instances when persons mentioned only “not having felt anything” or not feeling together with an identity-irrelevant situation (e.g., “I did not feel like an active person today, because I was sick and lying at home”).",
+              "source": {
+                "file": "Kodierleitfaden.docx",
+                "locator": "Exclusion of Rows ‘Not Felt’, first paragraph"
+              }
+            }
+          ],
+          "group": "response"
+        }
+      ],
+      "rules": [
+        {
+          "text": "The smallest coding unit is a word, if it carries meaning. Put simply, the word describes an experience, context, activity or interaction partner.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "General Coding Guidelines"
+          }
+        },
+        {
+          "text": "It follows that a sentence can be coded multiple times if it includes several units of meaning, but a word can only be coded once.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "General Coding Guidelines"
+          }
+        },
+        {
+          "text": "Previous or following voice- or text-message from a person can be used to contextualize the current information. This can be necessary, if the current text is otherwise unclear or ambiguous.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "General Coding Guidelines"
+          }
+        },
+        {
+          "text": "If the text remains ambiguous, nothing is coded.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "General Coding Guidelines"
+          }
+        },
+        {
+          "text": "If a message refers to a certain future, it can be coded as if the person already felt like an active member of society and did the activity (e.g., “I will vote later”).",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Specific Coding Guidelines, PDF page 3"
+          }
+        },
+        {
+          "text": "If the future is uncertain, the activity is not coded (e.g., “I might meet up with a friend”).",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Specific Coding Guidelines, PDF page 3"
+          }
+        },
+        {
+          "text": "If only ‘we’ is mentioned, but the group of people with whom the interaction took place remains unclear, no identity-relevant interaction is coded.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Specific Coding Guidelines, PDF page 3"
+          }
+        },
+        {
+          "text": "The family of boy-/girlfriend or partner, if not clearly named as in-laws, counts as acquaintances.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Specific Coding Guidelines, PDF page 3"
+          }
+        },
+        {
+          "text": "If a person mentioned that they took part in an exam (german: Klausur), the coded context is university.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Specific Coding Guidelines, PDF page 3"
+          }
+        },
+        {
+          "text": "If no topic of conversation is named, none is coded.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Specific Coding Guidelines, PDF page 3"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "file": "Kodierleitfaden.docx",
+          "locator": "General Coding Guidelines and Table S3"
+        }
+      ],
+      "examples": [
+        {
+          "text": "For example: A person mentions that they are studying. If they mentioned on the previous day that they are studying for an upcoming university exam, we can assume that the person is still studying for university and not for other educational contexts.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "General Coding Guidelines · Beispiel, PDF page 3"
+          },
+          "kind": "manual",
+          "input": "A person mentions that they are studying.",
+          "context": {
+            "text": "If they mentioned on the previous day that they are studying for an upcoming university exam",
+            "source": {
+              "file": "Kodierleitfaden.docx",
+              "locator": "General Coding Guidelines · Beispiel, PDF page 3"
+            }
+          },
+          "expected": {
+            "coded_units": [
+              {
+                "codes": [
+                  "university"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "„I was in school with friends. There, we discussed recent political events.“\n\nBlue: Context = school\nGreen: Interaction = friends\nBrown: Activity = discussion\nDiscussed cannot be coded to another behavior code. School is only coded once in this example, since the context is not changing.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Table S2 · durchkodiertes Beispiel, PDF page 3"
+          },
+          "kind": "manual",
+          "input": "I was in school with friends. There, we discussed recent political events.",
+          "input_targets": [
+            {
+              "start": 9,
+              "end": 15
+            },
+            {
+              "start": 21,
+              "end": 28
+            },
+            {
+              "start": 30,
+              "end": 36
+            },
+            {
+              "start": 40,
+              "end": 49
+            }
+          ],
+          "expected": {
+            "coded_units": [
+              {
+                "start": 9,
+                "end": 15,
+                "codes": [
+                  "school"
+                ]
+              },
+              {
+                "start": 21,
+                "end": 28,
+                "codes": [
+                  "friends"
+                ]
+              },
+              {
+                "start": 40,
+                "end": 49,
+                "codes": [
+                  "conversation"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "source_notes": [
+        {
+          "text": "We chose to exclude rows including “not felt” (n = 370) because we coded “not felt” in instances when persons mentioned only “not having felt anything” or not feeling together with an identity-irrelevant situation (e.g., “I did not feel like an active person today, because I was sick and lying at home”). However, that these experiences are indeed identity-irrelevant and not identity-incongruent was not formally tested. If the experiences are identity-incongruent, they could have triggered reconsideration. Hence, by excluding those rows, we might have obscured the dynamic between behaviors and experiences, and reconsideration. To test our assumption that “not felt” equals identity-irrelevant situations, we ran multilevel models in R4.5.3, in which we assessed the associations between mentioning “not felt” and reconsideration. The analysis revealed no association for reconsideration (r = .03, p = .999) on the within- and between-level (r = -0.25, p = .189). These results, arguably, strengthen our interpretations that “not felt” should be interpreted as absence of identity-relevant experience, and not as identity-incongruent experience that can trigger reconsideration.",
+          "source": {
+            "file": "Kodierleitfaden.docx",
+            "locator": "Exclusion of Rows ‘Not Felt’, first paragraph"
+          }
+        }
+      ]
+    }
+  ]
+}

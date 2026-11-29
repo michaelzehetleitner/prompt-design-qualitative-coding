@@ -1,0 +1,570 @@
+{
+  "schema_version": 2,
+  "dataset": "goemotions",
+  "source_directory": "GoEmotions",
+  "tasks": [
+    {
+      "id": "emotions",
+      "label": "Emotion classification and unclear checkbox",
+      "coding_target": "Emotionen, die die schreibende Person im Kommentar ausdrückt",
+      "input_unit": "Reddit-Kommentar und Kodiermaterial mit Emotionsdefinitionen und Trainingsbeispielen",
+      "context": "Die Oberfläche zeigt keine Zusatzinformationen über den Autor oder Subreddit. Die optionale Orientierungstabelle gruppierte Emotionen nach Sentiment und Ausrichtung. Der vorhandene Screenshot zeigt eine frühere Fassung der Oberfläche.",
+      "outputs": [
+        {
+          "id": "very_unclear",
+          "type": "flag",
+          "required": true,
+          "source": {
+            "file": "annotation_materials/data_collection.tex",
+            "locator": "Annotation, Instructions, line 65"
+          }
+        },
+        {
+          "id": "emotions",
+          "type": "labels",
+          "required": true,
+          "when": [
+            {
+              "output": "very_unclear",
+              "in": [
+                false
+              ]
+            }
+          ],
+          "exclusive_options": [
+            "neutral"
+          ],
+          "source": {
+            "file": "annotation_materials/data_collection.tex",
+            "locator": "Annotation, Instructions, line 65"
+          }
+        }
+      ],
+      "release": "Die Rohdaten enthalten separate Felder für die Emotionsauswahl und das Unklarheitsfeld. Der aggregierte Split enthält ausgewählte Labels.",
+      "groups": [],
+      "options": [
+        {
+          "code": "admiration",
+          "label": "admiration",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 1"
+          },
+          "definition": {
+            "text": "Finding something impressive or worthy of respect.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 3–3"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "amusement",
+          "label": "amusement",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 2"
+          },
+          "definition": {
+            "text": "Finding something funny or being entertained.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 4–5"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "anger",
+          "label": "anger",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 3"
+          },
+          "definition": {
+            "text": "A strong feeling of displeasure or antagonism.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 6–7"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "annoyance",
+          "label": "annoyance",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 4"
+          },
+          "definition": {
+            "text": "Mild anger, irritation.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 8–9"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "approval",
+          "label": "approval",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 5"
+          },
+          "definition": {
+            "text": "Having or expressing a favorable opinion.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 10–11"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "caring",
+          "label": "caring",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 6"
+          },
+          "definition": {
+            "text": "Displaying kindness and concern for others.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 12–13"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "confusion",
+          "label": "confusion",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 7"
+          },
+          "definition": {
+            "text": "Lack of understanding, uncertainty.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 14–15"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "curiosity",
+          "label": "curiosity",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 8"
+          },
+          "definition": {
+            "text": "A strong desire to know or learn something.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 16–17"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "desire",
+          "label": "desire",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 9"
+          },
+          "definition": {
+            "text": "A strong feeling of wanting something or wishing for something to happen.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 18–19"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "disappointment",
+          "label": "disappointment",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 10"
+          },
+          "definition": {
+            "text": "Sadness or displeasure caused by the nonfulfillment of one's hopes or expectations.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 20–21"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "disapproval",
+          "label": "disapproval",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 11"
+          },
+          "definition": {
+            "text": "Having or expressing an unfavorable opinion.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 22–23"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "disgust",
+          "label": "disgust",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 12"
+          },
+          "definition": {
+            "text": "Revulsion or strong disapproval aroused by something unpleasant or offensive.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 24–25"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "embarrassment",
+          "label": "embarrassment",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 13"
+          },
+          "definition": {
+            "text": "Self-consciousness, shame, or awkwardness.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 26–27"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "excitement",
+          "label": "excitement",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 14"
+          },
+          "definition": {
+            "text": "Feeling of great enthusiasm and eagerness.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 28–29"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "fear",
+          "label": "fear",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 15"
+          },
+          "definition": {
+            "text": "Being afraid or worried.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 30–31"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "gratitude",
+          "label": "gratitude",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 16"
+          },
+          "definition": {
+            "text": "A feeling of thankfulness and appreciation.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 32–33"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "grief",
+          "label": "grief",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 17"
+          },
+          "definition": {
+            "text": "Intense sorrow, especially caused by someone's death.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 34–35"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "joy",
+          "label": "joy",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 18"
+          },
+          "definition": {
+            "text": "A feeling of pleasure and happiness.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 36–37"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "love",
+          "label": "love",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 19"
+          },
+          "definition": {
+            "text": "A strong positive emotion of regard and affection.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 38–39"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "nervousness",
+          "label": "nervousness",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 20"
+          },
+          "definition": {
+            "text": "Apprehension, worry, anxiety.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 40–41"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "optimism",
+          "label": "optimism",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 21"
+          },
+          "definition": {
+            "text": "Hopefulness and confidence about the future or the success of something.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 42–43"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "pride",
+          "label": "pride",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 22"
+          },
+          "definition": {
+            "text": "Pleasure or satisfaction due to ones own achievements or the achievements of those with whom one is closely associated.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 44–45"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "realization",
+          "label": "realization",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 23"
+          },
+          "definition": {
+            "text": "Becoming aware of something.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 46–47"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "relief",
+          "label": "relief",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 24"
+          },
+          "definition": {
+            "text": "Reassurance and relaxation following release from anxiety or distress.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 48–49"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "remorse",
+          "label": "remorse",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 25"
+          },
+          "definition": {
+            "text": "Regret or guilty feeling.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 50–51"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "sadness",
+          "label": "sadness",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 26"
+          },
+          "definition": {
+            "text": "Emotional pain, sorrow.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 52–53"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "surprise",
+          "label": "surprise",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 27"
+          },
+          "definition": {
+            "text": "Feeling astonished, startled by something unexpected.",
+            "source": {
+              "file": "annotation_materials/appendix.tex",
+              "locator": "Emotion Definitions, lines 54–55"
+            }
+          },
+          "examples": [],
+          "rules": []
+        },
+        {
+          "code": "neutral",
+          "label": "neutral",
+          "label_source": {
+            "file": "goemotions/data/emotions.txt",
+            "locator": "line 28"
+          },
+          "definition": null,
+          "examples": [],
+          "rules": [
+            {
+              "text": "If raters were not certain about any emotion being expressed, they were asked to select Neutral.",
+              "source": {
+                "file": "annotation_materials/data_collection.tex",
+                "locator": "Annotation, Instructions, line 65"
+              }
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "text": "Raters were asked to identify the emotions expressed by the writer of the text, given pre-defined emotion definitions (see Appendix~\\ref{sec:emotion_definitions}) and a few example texts for each emotion.",
+          "source": {
+            "file": "annotation_materials/data_collection.tex",
+            "locator": "Annotation, Instructions, line 65"
+          }
+        },
+        {
+          "text": "Raters were free to select multiple emotions, but were asked to only select those ones for which they were reasonably confident that it is expressed in the text.",
+          "source": {
+            "file": "annotation_materials/data_collection.tex",
+            "locator": "Annotation, Instructions, line 65"
+          }
+        },
+        {
+          "text": "We included a checkbox for raters to indicate if an example was particularly difficult to label, in which case they could select no emotions.",
+          "source": {
+            "file": "annotation_materials/data_collection.tex",
+            "locator": "Annotation, Instructions, line 65"
+          }
+        },
+        {
+          "text": "The instructions highlighted that this separation of categories was by no means clear-cut, but captured general tendencies, and we encouraged raters to ignore the categorization whenever they saw fit.",
+          "source": {
+            "file": "annotation_materials/data_collection.tex",
+            "locator": "Annotation, Rater interface, line 68"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "file": "annotation_materials/data_collection.tex",
+          "locator": "Annotation, Instructions, line 65"
+        }
+      ],
+      "examples_availability": {
+        "status": "documented-but-unavailable",
+        "source": {
+          "file": "annotation_materials/data_collection.tex",
+          "locator": "Annotation, Instructions, line 65"
+        }
+      }
+    }
+  ]
+}

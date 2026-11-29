@@ -1,0 +1,6 @@
+dataset,unit,texts,p10,median,mean,p90
+quali_trends,interview,34,898,1338,1540,2492
+civic,report,1420,4,15,27,66
+goemotions,comment,2434,4,12,13,22
+persuasion,sentence,3482,3,7,9,18
+persuasion,dialogue,293,209,329,352,513

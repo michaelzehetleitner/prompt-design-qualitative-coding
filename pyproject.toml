@@ -1,0 +1,23 @@
+[project]
+name = "preregistration-qualitative"
+version = "0.1.0"
+requires-python = ">=3.12"
+# The provider library the sending command uses to reach the OpenAI Batch API.
+dependencies = ["openai>=1.0"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quali_coding", "src/study_common"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["original_corpus: reads original study cases; run only when the relevant corpus has been released"]
+addopts = "-m 'not original_corpus'"

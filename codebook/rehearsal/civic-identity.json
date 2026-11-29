@@ -1,0 +1,272 @@
+{
+  "questions": [
+    {
+      "id": "leisure",
+      "label": "Leisure time",
+      "definition": "Leisure time includes all places that are not associated with work, educational institutions or media. \n\tA specific place must be named (e.g. in the supermarket). Alternatively, a clear reference must be made to leisure time. \n\tOther exceptions include phrases such as: \n\t‘I was out and about...’, ‘we were hanging out’. These are also considered leisure time.",
+      "definition_source": "Table S3, row 4 (Leisure time), Definition"
+    },
+    {
+      "id": "school",
+      "label": "School",
+      "definition": "Coded when schools or rooms in the school are mentioned. It is coded for pupils and teachers. For teachers, work is also coded.\nIf school is not mentioned, but context or activities clearly imply school, it can also be coded.",
+      "definition_source": "Table S3, row 5 (School), Definition"
+    },
+    {
+      "id": "university",
+      "label": "University",
+      "definition": "Coded when university or rooms in it are mentioned. If university is not mentioned, but context or activities clearly imply university, it can also be coded. \nUniversity excursions are coded as university.",
+      "definition_source": "Table S3, row 6 (University), Definition"
+    },
+    {
+      "id": "media",
+      "label": "(Social) Media",
+      "definition": "The person mentions the use of traditional or social media. The specific activity is irrelevant (from passively consuming to actively informing).\nOnline seminars are not included.",
+      "definition_source": "Table S3, row 7 ((Social) Media), Definition"
+    },
+    {
+      "id": "work",
+      "label": "Work",
+      "definition": "Coded when one’s workplace is mentioned or the context clearly implies a person’s workplace. \nInternships count as work. Voluntary activities, such as voluntary tutoring or working in a civil association, are not considered work, but are coded as civic engagement. If the tutoring is not provided on a voluntary basis, it counts as work. \nThis category can be assigned next to school if the person is a teacher.",
+      "definition_source": "Table S3, row 8 (Work), Definition"
+    },
+    {
+      "id": "friends",
+      "label": "Friends",
+      "definition": "Friends are named as interaction partners. The friendship must be mentioned. If only fellow students or colleagues are mentioned, they are not counted as friends.",
+      "definition_source": "Table S3, row 10 (Friends), Definition"
+    },
+    {
+      "id": "partner",
+      "label": "Partner/boy- or girlfriend",
+      "definition": "Persons with whom one is in a romantic relationship. To differentiate between friends and romantic partners (in German: Freund vs. mein Freund), the possessive pronoun “my” (= mein) must be specified.",
+      "definition_source": "Table S3, row 11 (Partner/boy- or girlfriend), Definition"
+    },
+    {
+      "id": "family",
+      "label": "Family",
+      "definition": "Blood relatives or parents-in-law are mentioned as interaction partners.",
+      "definition_source": "Table S3, row 12 (Family), Definition"
+    },
+    {
+      "id": "housemates",
+      "label": "Roomates",
+      "definition": "Flatmates or other persons who live with the respondent but are not related are named as interaction partners.",
+      "definition_source": "Table S3, row 13 (Roomates), Definition"
+    },
+    {
+      "id": "colleagues",
+      "label": "Colleagues",
+      "definition": "Persons from an educational or work context are named as interaction partners. No distinction is made regarding hierarchy; therefore, supervisors are also considered colleagues. Exception: If the interaction partner is clearly a teacher, this is coded separately under Teachers.",
+      "definition_source": "Table S3, row 14 (Colleagues), Definition"
+    },
+    {
+      "id": "teachers",
+      "label": "Teachers",
+      "definition": "Educators are named as interaction partners. No distinction is made between teachers in secondary and tertiary education (e.g., schoolteachers vs. professors).",
+      "definition_source": "Table S3, row 15 (Teachers), Definition"
+    },
+    {
+      "id": "clients",
+      "label": "Clients",
+      "definition": "Persons for whom a service is provided are named as interaction partners. This can span various areas: from pupils/students and patients to customers in a store.",
+      "definition_source": "Table S3, row 16 (Clients), Definition"
+    },
+    {
+      "id": "acquaintances",
+      "label": "Acquaintances",
+      "definition": "Non-specified or unknown persons are named as interaction partners. If multiple persons are mentioned but it is unclear with whom the interaction specifically took place, it is also coded as Acquaintances.",
+      "definition_source": "Table S3, row 17 (Acquaintances), Definition"
+    },
+    {
+      "id": "environmental_stimulus",
+      "label": "Environmental stimulus",
+      "definition": "Environmental stimulus includes circumstances that the person did not actively seek out. They simply happened or they were confronted with them.\nIf it is unclear whether the person was active or passive, environmental stimulus is coded.",
+      "definition_source": "Table S3, row 19 (Environmental stimulus), Definition"
+    },
+    {
+      "id": "formal_participation",
+      "label": "Formal participation",
+      "definition": "Formal participation includes activities related to traditional political institutions or persons. This may include voting, visiting institutions, party membership, etc. The activity can be explicitly named or implied.",
+      "definition_source": "Table S3, row 20 (Formal participation), Definition"
+    },
+    {
+      "id": "activism",
+      "label": "Activism",
+      "definition": "Activism involves extra-parliamentary behavior aimed at representing an opinion or effecting change in society. All scales are considered (from placing flowers memorials to organizing demonstrations). The activity can be explicitly named or implied.",
+      "definition_source": "Table S3, row 21 (Activism), Definition"
+    },
+    {
+      "id": "civic_engagement",
+      "label": "Civic engagement",
+      "definition": "Civic engagement includes behavior aimed at: (1) voluntary activities (e.g., in an association), or (2) helping activities for persons outside the family environment (e.g., helping someone cross the street, donations). The person must act actively and perform the activity alongside their “normal” work (e.g., “keeping the economy running” is not civic engagement) or explicitly highlight the engaged aspect (e.g., working in a non-profit association).",
+      "definition_source": "Table S3, row 22 (Civic engagement), Definition"
+    },
+    {
+      "id": "studying",
+      "label": "Studying",
+      "definition": "Studying includes theoretical and practical learning and the practicing of theory and skills. Taking exams does not count as studying per se, unless the person is actively engaging with the material and not just reproducing what has been learned.",
+      "definition_source": "Table S3, row 23 (Studying), Definition"
+    },
+    {
+      "id": "teaching",
+      "label": "Teaching",
+      "definition": "Teaching includes activities in which the person actively teaches or passes on knowledge (e.g., tutoring). It is important to name the activity; it is not enough to say that one was at school as a teacher today.",
+      "definition_source": "Table S3, row 24 (Teaching), Definition"
+    },
+    {
+      "id": "sports",
+      "label": "Sports",
+      "definition": "Physical or athletic activities are named.",
+      "definition_source": "Table S3, row 25 (Sports), Definition"
+    },
+    {
+      "id": "shopping",
+      "label": "Shopping",
+      "definition": "Shopping is named as an activity.",
+      "definition_source": "Table S3, row 26 (Shopping), Definition"
+    },
+    {
+      "id": "passive_information_seeking",
+      "label": "Reading and passive information-seeking",
+      "definition": "Reading and passive information-seeking, such as watching television, is named. The person is not yet actively searching for content but shows exploratory behavior. The person either saw the content by chance, or it is unclear whether they sought it out actively.",
+      "definition_source": "Table S3, row 29 (Reading and passive information-seeking), Definition"
+    },
+    {
+      "id": "conversation",
+      "label": "Conversations and discussions",
+      "definition": "Conversations and discussions include activities in which the person talks with others. An interaction partner does not have to be directly named. However, it must be clear that it is a conversation and not a monologue or one-sided storytelling (e.g., Teaching).",
+      "definition_source": "Table S3, row 30 (Conversations and discussions), Definition"
+    },
+    {
+      "id": "active_information_seeking",
+      "label": "Active search",
+      "definition": "The person actively searches for relevant content or mentions intentional exploratory behavior. The topic may vary.",
+      "definition_source": "Table S3, row 32 (Active search), Definition"
+    },
+    {
+      "id": "reflection",
+      "label": "Reflection",
+      "definition": "The person thinks or reflects on a topic or its meaning.",
+      "definition_source": "Table S3, row 33 (Reflection), Definition"
+    },
+    {
+      "id": "positive",
+      "label": "Positive",
+      "definition": "A situation is positively described, for example, by naming positive emotions such as joy. The emotions must be explicitly named. If only implicit emotions are mentioned (e.g., word choice suggests emotion) or if the emotions in the description of a situation contradict each other, it is not coded.",
+      "definition_source": "Table S3, row 35 (Positive), Definition"
+    },
+    {
+      "id": "negative",
+      "label": "Negative",
+      "definition": "A situation is negatively described negatively, for example, by naming negative emotions such as frustration. The emotions must be explicitly named. If only implicit emotions are mentioned (e.g., word choice suggests emotion) or if the emotions in the description of a situation contradict each other, it is not coded.",
+      "definition_source": "Table S3, row 36 (Negative), Definition"
+    },
+    {
+      "id": "political",
+      "label": "Politics",
+      "definition": "Politics as a topic can refer to conversations, lectures, (social) media, reflection, etc.",
+      "definition_source": "Table S3, row 38 (Politics), Definition"
+    },
+    {
+      "id": "societal",
+      "label": "Societal",
+      "definition": "Societal as a topic can refer to conversations, lectures, (social) media, reflection, etc.",
+      "definition_source": "Table S3, row 39 (Societal), Definition"
+    },
+    {
+      "id": "belonging",
+      "label": "Sense of belonging",
+      "definition": "Coded when the person states that they felt like an active member of society or an active part. The statement aims at personal identity. Can be coded together with Sense of connectedness if a group reference is also mentioned.",
+      "definition_source": "Table S3, row 42 (Sense of belonging), Definition"
+    },
+    {
+      "id": "connectedness",
+      "label": "Sense of connectedness",
+      "definition": "Coded when the person states that they feel they belong to a group (e.g., circle of friends, sports team, professional group, ...). Also coded if a communal moment is mentioned as relevant for the day. Can be coded together with Sense of belonging if individual commitment is recognizable.",
+      "definition_source": "Table S3, row 43 (Sense of connectedness), Definition"
+    },
+    {
+      "id": "internal",
+      "label": "Internal motivation",
+      "definition": "Values, beliefs, or interests are actively named as reasons for the activity.",
+      "definition_source": "Table S3, row 45 (Internal motivation), Definition"
+    },
+    {
+      "id": "external",
+      "label": "External motivation",
+      "definition": "A sense of duty and external factors are actively named as reasons for activity.",
+      "definition_source": "Table S3, row 46 (External motivation), Definition"
+    },
+    {
+      "id": "private_reasons",
+      "label": "Private reasons",
+      "definition": "A reason for inactivity is named. This must be clearly recognizable through linguistic markers such as “because,” “since,” etc. Additional activities can be coded if they are considered a reason for inactivity (e.g., “because I had to study” is coded as both Private reasons for inactivity and Studying).",
+      "definition_source": "Table S3, row 47 (Private reasons), Definition"
+    },
+    {
+      "id": "chosen_break",
+      "label": "Chosen break",
+      "definition": "The conscious decision to stay away from identity-relevant behaviors and situations is mentioned as the reason for “not feeling” like an active part.",
+      "definition_source": "Table S3, row 48 (Chosen break), Definition"
+    },
+    {
+      "id": "no_civic_moment",
+      "label": "not felt",
+      "definition": "we coded “not felt” in instances when persons mentioned only “not having felt anything” or not feeling together with an identity-irrelevant situation.",
+      "definition_source": "Exclusion of Rows ‘Not Felt’, first paragraph"
+    }
+  ],
+  "columns": {
+    "leisure": "conLeis",
+    "school": "conSchool",
+    "university": "conUni",
+    "media": "conMedia",
+    "work": "conWork",
+    "friends": "intFriend",
+    "partner": "intLove",
+    "family": "intFam",
+    "housemates": "intLiv",
+    "colleagues": "intColl",
+    "teachers": "intTeach",
+    "clients": "intClien",
+    "acquaintances": "intRand",
+    "environmental_stimulus": "enviro",
+    "formal_participation": "behForm",
+    "activism": "behActive",
+    "civic_engagement": "behCiveng",
+    "studying": "behStudy",
+    "teaching": "behTeach",
+    "sports": "behSport",
+    "shopping": "behShop",
+    "other_activity": "behOther",
+    "passive_information_seeking": "behRead",
+    "conversation": "behDis",
+    "active_information_seeking": "expl",
+    "reflection": "behThink",
+    "positive": "posem",
+    "negative": "negem",
+    "political": "topPol",
+    "societal": "topSoc",
+    "other_topic": "topOther",
+    "belonging": "pid",
+    "connectedness": "socid",
+    "internal": "motivated",
+    "external": "extmotivated",
+    "private_reasons": "privatereason",
+    "chosen_break": "activereason",
+    "no_civic_moment": "notfelt"
+  },
+  "task_rules": [
+    "The smallest coding unit is a word, if it carries meaning. Put simply, the word describes an experience, context, activity or interaction partner.",
+    "It follows that a sentence can be coded multiple times if it includes several units of meaning, but a word can only be coded once.",
+    "Previous or following voice- or text-message from a person can be used to contextualize the current information. This can be necessary, if the current text is otherwise unclear or ambiguous.",
+    "If the text remains ambiguous, nothing is coded.",
+    "If a message refers to a certain future, it can be coded as if the person already felt like an active member of society and did the activity.",
+    "If the future is uncertain, the activity is not coded.",
+    "If only ‘we’ is mentioned, but the group of people with whom the interaction took place remains unclear, no identity-relevant interaction is coded.",
+    "The family of boy-/girlfriend or partner, if not clearly named as in-laws, counts as acquaintances.",
+    "If a person mentioned that they took part in an exam (german: Klausur), the coded context is university.",
+    "If no topic of conversation is named, none is coded."
+  ]
+}

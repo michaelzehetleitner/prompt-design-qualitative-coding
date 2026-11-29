@@ -1,0 +1,100 @@
+/* The look of the SAGE PDF (sagej.cls with its APA option, as compiled for results.qmd) in the HTML of
+   results.qmd and preregistration/preregistration.qmd, in one serif family throughout.
+   Fonts: Latin Modern Roman 10 from TeX Live, unchanged files, GUST Font License. */
+
+@font-face { font-family: "Latin Modern Roman"; font-weight: normal; font-style: normal;
+  src: url("fonts/lmroman10-regular.otf") format("opentype"); }
+@font-face { font-family: "Latin Modern Roman"; font-weight: bold; font-style: normal;
+  src: url("fonts/lmroman10-bold.otf") format("opentype"); }
+@font-face { font-family: "Latin Modern Roman"; font-weight: normal; font-style: italic;
+  src: url("fonts/lmroman10-italic.otf") format("opentype"); }
+@font-face { font-family: "Latin Modern Roman"; font-weight: bold; font-style: italic;
+  src: url("fonts/lmroman10-bolditalic.otf") format("opentype"); }
+
+:root { --sage-serif: "Latin Modern Roman", "CMU Serif", Georgia, serif; }
+
+/* Font, size, line length, line spacing, colour */
+html, body { font-size: 12pt !important; }
+body {
+  font-family: var(--sage-serif) !important;
+  color: #000 !important;
+  line-height: 1.2 !important;
+}
+main.content, #quarto-document-content { max-width: 34.5em; }   /* SAGE: 345pt lines for 10pt text */
+a, a:visited { color: #0000ee; }
+
+/* Paragraphs: no first-line indent, a small gap; single-spaced lists and table cells */
+p, li, td, th { line-height: 1.2 !important; }
+p { text-indent: 0 !important; margin: 0 0 0.6em 0 !important; }
+
+/* Tables: compact rows, header not bold; as wide as their content, so numbers do not wrap
+   (wider than the text column where needed; the page scrolls sideways on narrow windows) */
+.table > :not(caption) > * > *, table td, table th { padding: 0.12em 0.5em !important; }
+table th { font-weight: normal !important; }
+main table { width: max-content !important; max-width: none !important; }
+main table colgroup col { width: auto !important; }   /* Pandoc's fixed column shares would wrap cells again */
+
+/* Headings: flush left, on their own line; level 1 bold and larger, level 2 italic and larger,
+   level 3 and below italic */
+main h1, main h2, main h3, main h4, main h5, main h6 {
+  font-family: var(--sage-serif) !important;
+  color: #000 !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  border: none !important;
+  display: block !important;
+  line-height: 1.2 !important;
+  margin: 1.2em 0 0.4em 0 !important;
+  padding: 0 !important;
+}
+main h1:not(.title) { font-size: 1.2em !important; font-weight: bold !important; font-style: normal !important; }
+main h2 { font-size: 1.2em !important; font-weight: normal !important; font-style: italic !important; }
+main h3, main h4, main h5, main h6 {
+  font-size: 1em !important; font-weight: normal !important; font-style: italic !important;
+}
+h4 + p, h5 + p { display: block !important; }
+/* A document whose top sections are level 2 (the preregistration): its level 2 is the first level */
+main:not(:has(section.level1)) section.level2 > h2 {
+  font-size: 1.2em !important; font-weight: bold !important; font-style: normal !important;
+}
+main:not(:has(section.level1)) section.level3 > h3 {
+  font-size: 1.2em !important; font-weight: normal !important; font-style: italic !important;
+}
+
+/* Title part: title large, bold, flush left; authors bold; affiliations and contact in small print */
+#title-block-header, .quarto-title-block { text-align: left !important; }
+#title-block-header h1.title, .quarto-title h1.title, main section#title > h1.title {
+  font-family: var(--sage-serif) !important;
+  font-size: 1.75em !important;
+  font-weight: bold !important;
+  line-height: 1.15 !important;
+  text-align: left !important;
+  margin: 0.5em 0 0.6em 0 !important;
+}
+#title-block-header .subtitle, .quarto-title .subtitle {
+  text-align: left !important; color: #000 !important; font-size: 1.1em !important; font-weight: normal !important;
+}
+.Author, .Author p, .quarto-title-meta { text-align: left !important; text-indent: 0 !important; }
+.Author > p:first-of-type { font-weight: bold !important; font-size: 1.05em !important; }
+.Author p + p { font-size: 0.9em !important; }
+/* apaquarto only: no repeated title above the text (only its heading: the section holds the text up to the next
+   first-level heading), and the Author Note as small print without heading */
+section#firstheader > h1 { display: none !important; }
+section.AuthorNote > h1 { display: none !important; }
+section.AuthorNote, section.AuthorNote p { font-size: 0.9em !important; text-indent: 0 !important; }
+section.AuthorNote { border-top: 0.5px solid #000; margin-top: 1em; padding-top: 0.4em; }
+
+/* Captions: small, upright, flush left; the report's own tables as "Table 1. Title" on one line */
+p:has(> span[id^="figure-"]:first-child), figcaption, .figure-caption, caption, .FigureTitle, .Caption,
+.quarto-float-caption, .table-caption {
+  font-size: 0.9em !important;
+  font-style: normal !important;
+  text-align: left !important;
+  color: #000 !important;
+}
+div[id^="table-"] > p:nth-of-type(1), div[id^="table-"] > p:nth-of-type(2) {
+  display: inline !important; font-size: 0.9em !important;
+}
+div[id^="table-"]:not([id^="table-s"]) > p:nth-of-type(1) strong::after { content: "."; }
+div[id^="table-"] > p:nth-of-type(2) em { font-style: normal !important; }
+div[id^="table-"] > table, div[id^="table-"] > div { margin-top: 0.3em; }

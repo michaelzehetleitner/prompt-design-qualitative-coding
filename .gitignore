@@ -1,0 +1,29 @@
+# Real datasets, private inputs and everything the pipeline generates stay local.
+data/
+_targets/
+_targets_generated/
+
+# Rendered documents
+*.html
+!_extensions/**/title-block.html
+preregistration/*.pdf
+*_files/
+.quarto/
+
+# Secrets
+secrets.env
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# macOS / Office lock files
+.DS_Store
+~$*.docx
+~$*.xlsx
+
+/.quarto/
+**/*.quarto_ipynb

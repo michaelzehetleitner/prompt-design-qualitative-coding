@@ -1,0 +1,10 @@
+# The order of the parts in one request, and of the fields in one code.
+# The names refer to prompt_parts.toml. A part or field that a request does not have is skipped.
+# Role sentence and rules are two parts, because rule 1 has one wording with context and one without.
+# User message order: speaker role, target text, context, closing line. Fields of one code: the code's
+# name as heading, then Role (Persuasion for Good) or Aspect (Quali-Trends); no Topic, Label or Question line.
+
+system = ["role", "general_rules", "task", "context_use", "task_rules", "values_lead", "values", "answer_line",
+          "codes", "quote", "reasoning"]
+user = ["speaker_role", "target_text", "context", "closing"]
+code = ["heading", "role", "aspect", "definition", "rules", "options", "example"]

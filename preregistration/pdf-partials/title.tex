@@ -1,0 +1,17 @@
+$-- The title block of the preregistration's PDF (pdf-settings.yml), in place of Quarto's title.tex: each author
+$-- with affiliation and ORCID, one below the other, from the header of preregistration.qmd. Title and subtitle as
+$-- in Quarto's own partial.
+$if(title)$
+\title{$title$$if(thanks)$\thanks{$thanks$}$endif$}
+$endif$
+$if(subtitle)$
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{$subtitle$}
+$endif$
+\author{$for(by-author)$$it.name.literal$$for(it.affiliations)$\\{\small $it.name$}$endfor$$if(it.orcid)$\\{\small ORCID \href{https://orcid.org/$it.orcid$}{$it.orcid$}}$endif$$sep$\\[2ex]$endfor$}
+\date{$date$}

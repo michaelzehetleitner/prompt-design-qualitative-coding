@@ -1,0 +1,1142 @@
+---
+title: "Language models in qualitative research: How prompt design affects agreement with humans"
+subtitle: "Preregistration"
+pagetitle: "QUALM Prereg"
+author:
+  - name: Michael Zehetleitner
+    orcid: 0000-0003-3363-2680
+    affiliations:
+      - ref: gp
+  - name: Anna-Maria Mayer
+    orcid: 0000-0002-8562-5418
+    affiliations:
+      - ref: ebs
+  - name: Julia Dietrich
+    orcid: 0000-0002-3923-7780
+    affiliations:
+      - ref: ebs
+affiliations:
+  - id: gp
+    name: General Psychology, Catholic University of Eichstätt-Ingolstadt, Eichstätt, Germany
+  - id: ebs
+    name: Empirical Educational Sciences, Catholic University of Eichstätt-Ingolstadt, Eichstätt, Germany
+bibliography: "../literature/qualm.bib"
+csl: apa.csl
+# The look of the SAGE PDF in one serif family, for every HTML render of this file.
+css: ../styles/sage-look.css
+format:
+  html:
+    embed-resources: true
+    code-overflow: wrap
+---
+
+```{r}
+#| include: false
+repo <- normalizePath("..", mustWork = TRUE)
+source(file.path(repo, "R", "study_targets.R"))
+check_study_versions(repo)
+source(file.path(repo, "R", "study_comparisons.R"))
+# The bootstrap settings the pipeline reads. The file loads its helpers by a path from the repository folder.
+local({ old <- setwd(repo); on.exit(setwd(old)); source(file.path(repo, "R", "study_outcomes.R")) })
+policy <-file.path(repo, "R", "collection_policy.dcf")
+
+# The design, from the settings and functions the pipeline uses.
+levels <- .prompt_levels(collection_words(policy, "Grouping-Levels"))
+grid <- expand.grid(levels, stringsAsFactors = FALSE)
+grid$condition_id <- seq_len(nrow(grid))
+V <- list(grouping_levels = levels$bundle, prompt_settings = nrow(grid))
+python_settings <- as.integer(processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", paste(
+    "from quali_coding.preregistration.study_contract import conditions",
+    "print(len(conditions()))",
+    sep = "\n"
+  )),
+  wd = repo
+)$stdout)
+stopifnot(identical(python_settings, V$prompt_settings))
+# The text under Q4 explains these four levels by name.
+stopifnot(identical(V$grouping_levels, c("single", "quarters", "halves", "all")))
+
+# The instruction texts the prompt builder adds when a factor is on, and the endpoint the requests go to.
+instruction <- jsonlite::fromJSON(processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", paste(
+    "import json",
+    "from quali_coding.preregistration import conditions as c",
+    "from quali_coding.providers.batch_format import BATCH_ENDPOINT",
+    "print(json.dumps({'quote': c.QUOTE_INSTRUCTION, 'reasoning': c.REASONING_INSTRUCTION,",
+    "                  'endpoint': BATCH_ENDPOINT}))",
+    sep = "\n"
+  )),
+  wd = repo
+)$stdout)
+stopifnot(nzchar(instruction$quote), nzchar(instruction$reasoning), nzchar(instruction$endpoint))
+fenced <- function(x) cat("```text", x, "```", sep = "\n")
+
+# The fixed texts of the prompt, and its parts in order, read on each render from the settings files the
+# prompt builder uses (prompt_parts.toml and prompt_order.toml).
+prompt <- jsonlite::fromJSON(processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", paste(
+    "import json",
+    "from quali_coding.preregistration import conditions as c, prompt_layout",
+    "print(json.dumps({'role': c.ROLE, 'rules': c.RULES, 'tasks': c.TASKS, 'context': c.CONTEXT_USE,",
+    "                  'values_lead': c.VALUES_LEAD, 'values': c.VALUES, 'answer_line': c.ANSWER_LINE,",
+    "                  'closing': c.CLOSING, 'figure': prompt_layout.figure(),",
+    "                  'persuasion_names': len(c.PERSUASION_NAMES), 'facets': len(c.QUALI_TRENDS_FACET_FORMS),",
+    "                  'aspects': [a['name'] for a in c.QUALI_TRENDS_ASPECTS]}))",
+    sep = "\n"
+  )),
+  wd = repo
+)$stdout, simplifyVector = FALSE)
+stopifnot(nzchar(prompt$role), nzchar(prompt$rules$context), nzchar(prompt$rules$no_context), nzchar(prompt$context),
+          nzchar(prompt$values_lead), nzchar(prompt$values$yes_no), nzchar(prompt$values$`quali-trends`),
+          nzchar(prompt$answer_line), nzchar(prompt$closing))
+# For the paragraph "Codes.": the number of code names of Persuasion for Good, and the facets and aspects of
+# Quali-Trends, as the prompt builder reads them from prompt_parts.toml.
+stopifnot(prompt$persuasion_names > 0L, prompt$facets > 0L, length(prompt$aspects) > 0L,
+          all(nzchar(unlist(prompt$aspects))))
+# For the paragraph "Codebook texts.": where the texts of the prompt differ from the study codebooks, counted on
+# each render from the codebook files in codebook/study, the functions that read them for the prompts, and the
+# tables of prompt_parts.toml. The render stops if the reading code changes a text in another way than the
+# paragraph says.
+codebook_changes <- jsonlite::fromJSON(processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", paste(
+    "import json, re",
+    "from quali_coding.preregistration import civic, conditions as c, persuasion, quali_trends",
+    "from quali_coding.preregistration.text_lengths import ROOTS",
+    "task = json.loads(civic.CODEBOOK.read_text(encoding='utf-8'))['tasks'][0]",
+    "raw = {o['code']: o for o in task['options']}",
+    "codes, _, rules = civic._questions(ROOTS['civic'])",
+    "cut_rules = [(r['text'], shown) for r, shown in zip(task['rules'], rules) if r['text'] != shown]",
+    "assert len(rules) == len(task['rules']) and all('(e.g.,' in a and len(b) < len(a) for a, b in cut_rules)",
+    "defined = [q for q in codes if raw[q['id']]['definition'] is not None]",
+    "cut_definitions = [q for q in defined if q['definition'] != raw[q['id']]['definition']['text']]",
+    "assert all(re.search(r'\\(see [^)]*right\\)', raw[q['id']]['definition']['text'], re.I) for q in cut_definitions)",
+    "asked = persuasion._questions(False)",
+    "book = json.loads((quali_trends.CODEBOOK_DIR / 'study' / 'quali-trends.json').read_text(encoding='utf-8'))",
+    "other_rules = {r['text'] for t in book['tasks'] for r in t['rules'] if not r['source']['file'].endswith('.docx')}",
+    "trends, _ = quali_trends._questions(False)",
+    "print(json.dumps({",
+    "    'civic_rules_left_out': sum(c.CIVIC_MODEL_RULES.get(r.strip()) == '' for r in rules),",
+    "    'civic_rules_reworded': sum(bool(c.CIVIC_MODEL_RULES.get(r.strip())) for r in rules),",
+    "    'civic_rules_cut': len(cut_rules), 'civic_definitions_cut': len(cut_definitions),",
+    "    'civic_corrected': sum(q['definition'].count(p) for q in codes for p, _ in c.CIVIC_DEFINITION_CORRECTIONS),",
+    "    'civic_undefined': [raw[q['id']]['label'] for q in codes if raw[q['id']]['definition'] is None],",
+    "    'persuasion_added': sum(q['definition_source'] == 'study team addition' for q in asked),",
+    "    'persuasion_cut': sum(bool(q['omitted_illustrations']) for q in asked),",
+    "    'trends_other_rules': len(other_rules), 'trends_quote_rule': all('Copy & Paste' in r for r in other_rules),",
+    "    'trends_values_dropped': all(len(t['options']) - len(q['options']) == 1 for t, q in zip(book['tasks'], trends))}))",
+    sep = "\n"
+  )),
+  wd = repo
+)$stdout)
+# The paragraph speaks of one reworded rule, one corrected passage, one code without a definition and one
+# Quali-Trends rule that is left out.
+stopifnot(codebook_changes$civic_rules_left_out > 0L, codebook_changes$civic_rules_reworded == 1L,
+          codebook_changes$civic_rules_cut > 0L, codebook_changes$civic_definitions_cut > 0L,
+          codebook_changes$civic_corrected == 1L, identical(codebook_changes$civic_undefined, "not felt"),
+          codebook_changes$persuasion_added > 0L, codebook_changes$persuasion_cut > 0L,
+          codebook_changes$trends_other_rules == 1L, codebook_changes$trends_quote_rule,
+          codebook_changes$trends_values_dropped)
+# Wording only: the display name of each dataset whose task text is shown.
+dataset_name <- c(goemotions = "GoEmotions", civic = "Civic", persuasion = "Persuasion for Good",
+                  `quali-trends` = "Quali-Trends")
+stopifnot(setequal(names(prompt$tasks), names(dataset_name)))
+
+win_p <- formals(.best_selection)$probability
+# The two percentages the text prints, from the values the comparison code uses.
+win_pct <- format(round(100 * win_p, 4))
+cri_pct <- format(round(100 * diff(study_interval_probs), 4))
+# Selection counts, read here because Q8 and the Data section both use them.
+# Texts in the source, excluded and selected per dataset, from the audits of the study's own selection on
+# each render. On a machine without the original data (exit status 3), the counts come from the file
+# selection_counts.csv that the same helper wrote.
+n_fmt <- function(x) formatC(x, format = "d", big.mark = ",")
+selection_file <- file.path(repo, "preregistration", "selection_counts.csv")
+selection_run <- processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-m", "quali_coding.preregistration.selection_counts"),
+  wd = repo, error_on_status = FALSE
+)
+selection_saved <- utils::read.csv(selection_file, stringsAsFactors = FALSE)
+if (selection_run$status == 0L) {
+  selection <- jsonlite::fromJSON(selection_run$stdout)
+  if (!isTRUE(all.equal(selection, selection_saved, check.attributes = FALSE)))
+    message("selection_counts.csv differs from the original data; refresh it with selection_counts --write")
+} else if (selection_run$status == 3L) {
+  selection <- selection_saved
+} else stop("Selection counts failed: ", selection_run$stderr)
+sel <- function(dataset, quantity) {
+  value <- selection$value[selection$dataset == dataset & selection$quantity == quantity]
+  stopifnot(length(value) == 1L)
+  n_fmt(value)
+}
+# The words that stand in the Quali-Trends interviews where a prompt example was cut.
+placeholder <- trimws(processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", "from quali_coding.preregistration.quali_trends import PLACEHOLDER; print(PLACEHOLDER)"),
+  wd = repo
+)$stdout)
+stopifnot(nzchar(placeholder))
+goemotions_unit <- study_bootstrap_units()$goemotions
+stopifnot(with(selection, sum(value[dataset == "goemotions" & !quantity %in% c("selected_comments", goemotions_unit[["count"]])]) ==
+                 2 * value[dataset == "goemotions" & quantity == "source_comments"]))
+# The seed the selection helpers use (the Python constant text_lengths.SEED); it must equal sample_seed
+# in _targets.R, which the pipeline passes to the import.
+seed <- as.integer(processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", "from quali_coding.preregistration.text_lengths import SEED; print(SEED)"),
+  wd = repo
+)$stdout)
+stopifnot(!is.na(seed), any(grepl(sprintf("tar_target(sample_seed, %dL)", seed),
+                                  unlist(lapply(Filter(file.exists, file.path(repo, c("_targets.R", "R/study_pipeline.R"))),
+                                                readLines)), fixed = TRUE)))
+# The text says that the draw of the texts and the order of the codes use the seed of the bootstrap.
+stopifnot(identical(seed, as.integer(study_bootstrap$seed)),
+          any(grepl(sprintf("tar_target(order_seed, %dL)", seed),
+                    unlist(lapply(Filter(file.exists, file.path(repo, c("_targets.R", "R/study_pipeline.R"))),
+                                  readLines)), fixed = TRUE)))
+# Dataset order in the pipe tables of this file.
+dataset_order <- c("Quali-Trends", "Civic", "GoEmotions", "Persuasion for Good")
+qmd <- readLines(file.path(repo, "preregistration", "preregistration.qmd"), encoding = "UTF-8")
+for (id in "tbl-datasets") {
+  caption <- grep(paste0("^: .*\\{#", id, "\\}$"), qmd)
+  blank <- max(which(!nzchar(trimws(qmd[seq_len(caption - 2L)]))))
+  rows <- qmd[(blank + 3L):(caption - 2L)]
+  first <- trimws(sub("^\\|([^|]*)\\|.*$", "\\1", rows))
+  if (!identical(first[nzchar(first)], dataset_order))
+    stop("Dataset order in ", id, " differs from: ", paste(dataset_order, collapse = ", "))
+}
+```
+
+```{r}
+#| include: false
+# Link between the formulas under "Measures and Their Roles" and the scoring code. Each formula is tied to the functions
+# that compute it, in two ways: a fingerprint of those functions as R reads them (comments and
+# layout do not count), and a calculation with a small made-up case. If either fails, the document
+# still renders and shows a red line at the formula and at the top.
+rules <- new.env()
+rules_loaded <- !inherits(try(source(file.path(repo, "R", "study_scoring_rules.R"), local = rules,
+                                     keep.source = FALSE), silent = TRUE), "try-error")
+fingerprint <- function(names) {
+  text <- vapply(names, function(name) {
+    f <- utils::removeSource(get(name, envir = rules))
+    gsub("\\s+", "", paste(c(name, deparse(formals(f)), deparse(body(f))), collapse = ""))
+  }, character(1L))
+  digest::digest(paste(text, collapse = "|"), algo = "sha256", serialize = FALSE)
+}
+same <- function(a, b) isTRUE(all.equal(a, b))
+enters <- function() {
+  # A judgment with a human code enters answer quality only when the human code is present, and the
+  # model's answer is valid and not an abstention. (A judgment where the human abstained enters with any
+  # valid model answer; the calculations below check that.)
+  cases <- expand.grid(missing = c(FALSE, TRUE), human_abstained = c(FALSE, TRUE),
+                       failed = c(FALSE, TRUE), model_abstained = c(FALSE, TRUE))
+  got <- with(cases, rules$.scorable(rules$.human_answered(missing, human_abstained),
+                                     rules$.model_answered(failed, model_abstained)))
+  identical(got, with(cases, !missing & !human_abstained & !failed & !model_abstained))
+}
+# Fingerprints as checked against the formulas on 2026-11-29. After a recheck, replace the value.
+formula_links <- list(
+  yes_no = list(
+    label = "answer quality for Yes/No codes",
+    functions = c(".binary_accuracy", ".ratio", ".human_answered", ".model_answered", ".scorable",
+                  ".binary_zero_by_rule", ".binary_second_side", ".binary_second_side_scored",
+                  ".binary_second_side_correct"),
+    expected = "8c1b9bf3dca774ecec916d7f1de4e9a94dff9b6bfcda5be21fde603b54f5639d",
+    calculation = function() {
+      same(rules$.binary_accuracy(3, 4, 8, 10), 3 / 4 + 8 / 10 - 1) &&  # the formula as written
+        same(rules$.binary_accuracy(4, 4, 10, 10), 1) &&                 # full agreement
+        same(rules$.binary_accuracy(0, 4, 10, 10), 0) &&                 # always No
+        same(rules$.binary_accuracy(4, 4, 0, 10), 0) &&                  # always Yes
+        same(rules$.binary_accuracy(1, 4, 7.5, 10), 0) &&                # Yes for a quarter of the texts
+        enters() && {
+          # One code, eleven judgments: human code and valid model answer ("fail": no valid answer).
+          human <- c("yes", "yes", "yes", "no", "no", "no", "abst", "abst", "abst", "no", "abst")
+          model <- c("yes", "no", "abst", "yes", "no", "abst", "no", "abst", "yes", "fail", "fail")
+          failed <- model == "fail"; human_abst <- human == "abst"; model_abst <- model == "abst"
+          answered <- rules$.model_answered(failed, model_abst)
+          second <- rules$.binary_second_side(human == "no", human_abst)
+          scored <- rules$.binary_second_side_scored(human == "no", human_abst, answered, failed)
+          right <- rules$.binary_second_side_correct(human == "no", human_abst, model == "no", model_abst)
+          # yes,yes / (yes,yes + yes,no) + (no,no + abst,no + abst,abst) / (no,yes + no,no + abst,any) - 1
+          identical(second, human %in% c("no", "abst")) &&
+            same(rules$.binary_accuracy(sum(human == "yes" & model == "yes"), sum(human == "yes" & answered),
+                                        sum(right), sum(scored)), 1 / (1 + 1) + (1 + 1 + 1) / (1 + 1 + 3) - 1)
+        } &&
+        # A code with both sides counts 0 when a denominator is 0; a code without a human-Yes text keeps no value.
+        rules$.binary_zero_by_rule(3, 7, 0, 5) && rules$.binary_zero_by_rule(3, 7, 2, 0) &&
+        !rules$.binary_zero_by_rule(3, 7, 2, 5) && !rules$.binary_zero_by_rule(0, 7, 0, 5)
+    }),
+  quali_trends = list(
+    label = "answer quality for Quali-Trends",
+    functions = c(".interview_score_sum", ".ratio", ".human_answered", ".model_answered", ".scorable",
+                  ".human_abstained_scorable", ".options_with_abstention", ".quali_zero_by_rule"),
+    expected = "61af2cbabfe33c1b1b1b33003da69aaa2388df142b7bfa0b1ca56193091f2c82",
+    calculation = function() {
+      k <- 5
+      same(rules$.ratio(rules$.interview_score_sum(3, 5, k), 5), (3 - 2 / (k - 1)) / 5) &&  # as written
+        same(rules$.ratio(rules$.interview_score_sum(5, 5, k), 5), 1) &&                    # all correct
+        same(rules$.ratio(rules$.interview_score_sum(20 / k, 20, k), 20), 0) &&             # random label
+        # Two questions with different numbers of labels: sum of the scores over answered judgments.
+        same(rules$.ratio(rules$.interview_score_sum(3, 5, 5) + rules$.interview_score_sum(2, 4, 3), 9),
+             ((3 - 2 / 4) + (2 - 2 / 2)) / 9) &&
+        enters() && {
+          # One question with k = 5 labels, seven judgments ("fail": no valid answer).
+          human <- c("1", "2", "3", "abst", "abst", "abst", "4")
+          model <- c("1", "3", "abst", "abst", "2", "fail", "4")
+          failed <- model == "fail"; human_abst <- human == "abst"; model_abst <- model == "abst"
+          coded <- rules$.scorable(rules$.human_answered(FALSE, human_abst), rules$.model_answered(failed, model_abst))
+          abstained <- rules$.human_abstained_scorable(human_abst, failed)
+          numerator <- rules$.interview_score_sum(sum(coded & human == model), sum(coded), k) +
+            rules$.interview_score_sum(sum(abstained & model_abst), sum(abstained), rules$.options_with_abstention(k))
+          # (correct answers - sum over incorrect answers of 1/(k-1), k one larger where the human abstained)
+          # / scored judgments: correct 3, incorrect one with k = 5 and one with k = 6, scored 5.
+          same(rules$.ratio(numerator, sum(coded) + sum(abstained)), (3 - 1 / (k - 1) - 1 / ((k + 1) - 1)) / 5)
+        } &&
+        # 0 when the model abstains on every judgment with a human code.
+        rules$.quali_zero_by_rule(0, 3) && !rules$.quali_zero_by_rule(2, 1) && !rules$.quali_zero_by_rule(0, 0)
+    }),
+  abstention = list(
+    label = "abstention rate",
+    functions = c(".abstention_rate", ".valid_responses", ".ratio", ".abstention_base"),
+    expected = "8b1677257707eba0537f9e7f6069dd8aeab44d93c3c7c5feee8fe13914f3b191",
+    calculation = function() {
+      same(rules$.valid_responses(10, 2), 8) &&
+        same(rules$.abstention_rate(2, rules$.valid_responses(10, 2)), 2 / 8) &&
+        same(rules$.abstention_rate(0, 8), 0) && same(rules$.abstention_rate(8, 8), 1) && {
+          # code,abst / code,any: six judgments, one a human abstention, one without a human code ("")
+          # and one without a valid answer.
+          human <- c("code", "code", "code", "code", "abst", "")
+          model <- c("abst", "code", "fail", "abst", "abst", "abst")
+          base <- rules$.abstention_base(human == "", human == "abst")
+          same(rules$.abstention_rate(sum(base & model == "abst"),
+                                      rules$.valid_responses(sum(base), sum(base & model == "fail"))), 2 / 3)
+        }
+    })
+)
+formula_state <- lapply(formula_links, function(link) {
+  fingerprint_ok <- rules_loaded &&
+    isTRUE(tryCatch(identical(fingerprint(link$functions), link$expected), error = function(e) FALSE))
+  calculation_ok <- rules_loaded && isTRUE(tryCatch(link$calculation(), error = function(e) FALSE))
+  failed <- c("the code text has changed since the last check"[!fingerprint_ok],
+              "the code no longer gives the result of the formula"[!calculation_ok])
+  list(label = link$label, ok = !length(failed), failed = paste(failed, collapse = ", and "))
+})
+red <- function(text) paste0('<span style="color:red;font-weight:bold">', text, "</span>")
+# Shown directly after a formula.
+recheck <- function(id) {
+  state <- formula_state[[id]]
+  if (state$ok) "" else red(paste0("Recheck: the code behind this formula has changed (", state$failed, ")."))
+}
+# Shown once at the top of the document.
+recheck_top <- function() {
+  open <- Filter(function(state) !state$ok, formula_state)
+  if (!length(open)) return("")
+  red(paste0("Recheck: the code has changed behind ", length(open), " formula", if (length(open) > 1L) "s",
+             " under \"Measures and Their Roles\" (", paste(vapply(open, `[[`, character(1L), "label"), collapse = "; "), ")."))
+}
+```
+
+`r recheck_top()`
+
+```{=html}
+<style>
+/* A note directly below a table, in smaller type. Use as ::: {.table-note} ... ::: */
+.table-note { font-size: 0.8em; margin-top: -0.75em; margin-bottom: 1.25em; }
+.table-note p { margin: 0; }
+/* A table only as wide as its content. Use as ::: {.narrow-table} ... ::: around the table. */
+.narrow-table table { width: auto !important; }
+/* Table of steps from the source to the selected texts: narrower than its longest cells, so they wrap. */
+main #tbl-exclusions table { width: auto !important; max-width: 40rem !important; }
+/* Prompt texts shown as plain text blocks keep their line breaks and wrap at the column width. */
+pre.text, pre.text code { white-space: pre-wrap; }
+</style>
+```
+
+(Authors in reverse alphabetical order)
+
+```{r}
+#| include: false
+# Title page: the DOI, from the settings file.
+title_doi <- .policy_entry(policy, "Preregistration-DOI")
+title_doi_text <- if (nzchar(title_doi)) paste0("<", title_doi, ">") else "[DOI not yet reserved]"
+```
+
+Version 1. DOI: `r title_doi_text`
+
+**Abstract.** Large language models are increasingly used to assign codes to texts in qualitative research, and the way a model is instructed may affect the quality of its codings. This study tests four prompt factors in a 2 × 2 × 2 × `r length(V$grouping_levels)` design with `r V$prompt_settings` prompt settings: examples for each code, a required reasoning, a required evidence quote, and the number of codes per prompt. The language model `r study_settings$model` codes four human-coded datasets (Quali-Trends, Civic, GoEmotions, Persuasion for Good) under every prompt setting. The outcomes are answer quality, which is the agreement with the human codes corrected for guessing, and the abstention rate. Main effects and interactions are estimated per dataset with a Bayesian bootstrap and classified against a region of practical equivalence (ROPE) of ±`r collection_integer(policy, "Comparison-Delta-Percentage-Points")` percentage points; best prompt settings are determined from the same bootstrap; the findings are then compared across the datasets.
+
+## Code Version and Materials
+
+```{r}
+#| include: false
+# The DOI of this preregistration, from the settings file. Empty until it is reserved; then a doi.org address.
+doi <- .policy_entry(policy, "Preregistration-DOI")
+if (nzchar(doi) && !grepl("^https://doi\\.org/10\\.[!-~]+$", doi, perl = TRUE))
+  stop("Preregistration-DOI must be empty or 'https://doi.org/10.…': ", doi)
+doi_text <- if (nzchar(doi)) paste0("<", doi, ">") else "[DOI not yet reserved]"
+```
+
+This preregistration is archived at Zenodo under the DOI `r doi_text` [@dietrichLanguageModelsQualitative2026]. The study code is public at <https://github.com/michaelzehetleitner/prompt-design-qualitative-coding> and archived at Zenodo [@zehetleitnerLanguageModelsQualitative2026]; the registered version carries the tag `v1.0`. The prompts are generated by this code from the selected texts. Their exact content is fixed by one SHA-256 value per dataset, computed over all requests of all `r V$prompt_settings` prompt settings (@tbl-freeze; the complete values are in the [Appendix](#freeze-values)).
+
+```{r}
+#| echo: false
+#| results: asis
+# Number of requests and freeze value per dataset, from the study's own selection and prompt builder on each render.
+# On a machine without the original data (exit status 3), the rows come from the file prompt_hashes.csv that the
+# same helper wrote; a run on real data checks its prompts against that file.
+hashes_file <- file.path(repo, "preregistration", "prompt_hashes.csv")
+hashes_run <- processx::run(file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-m", "quali_coding.preregistration.prompt_hashes"), wd = repo, error_on_status = FALSE)
+hashes_saved <- utils::read.csv(hashes_file, colClasses = "character")
+if (hashes_run$status == 0L) {
+  prompt_hashes <- jsonlite::fromJSON(hashes_run$stdout)
+  prompt_hashes[] <- lapply(prompt_hashes, as.character)
+  if (!isTRUE(all.equal(prompt_hashes, hashes_saved, check.attributes = FALSE)))
+    message("prompt_hashes.csv differs from the original data; refresh it with prompt_hashes --write")
+} else if (hashes_run$status == 3L) {
+  prompt_hashes <- hashes_saved
+} else stop("Prompt hashes failed: ", hashes_run$stderr)
+hash_names <- c(quali_trends = "Quali-Trends", civic = "Civic", goemotions = "GoEmotions", persuasion = "Persuasion for Good")
+stopifnot(setequal(hash_names[prompt_hashes$dataset], dataset_order), !anyDuplicated(prompt_hashes$dataset))
+prompt_hashes <- prompt_hashes[order(match(hash_names[prompt_hashes$dataset], dataset_order)), ]
+cat("| Dataset | Requests | SHA-256 value, first 12 characters |\n|---|---:|---|\n")
+for (i in seq_len(nrow(prompt_hashes)))
+  cat("|", hash_names[[prompt_hashes$dataset[i]]], "|", n_fmt(as.integer(prompt_hashes$requests[i])), "|",
+      paste0("`", substr(prompt_hashes$sha256[i], 1L, 12L), "…`"), "|\n")
+cat("\n: Number of requests and start of the SHA-256 value of the generated prompts, per dataset. {#tbl-freeze}\n\n")
+```
+
+## Aims
+
+### Q1 — Goal of the Study
+
+In qualitative research, human coders often assign codes to texts such as interviews, diary entries or comments according to a codebook: descriptive or interpretive codes for high-level semantic content such as themes, constructs, concepts or categories. This is slow [@nelsonComputationalGroundedTheory2017] and expensive [@gilardiChatGPTOutperformsCrowd2023]. Large language models appear able to do the same task faster and at lower cost [@liuQualitativeCodingGPT42025]. Concerns whether their codings reach the quality of human coding were raised early on [@reissTestingReliabilityChatGPT2023; @pangakisAutomatedAnnotationGenerative2023] and continue to be present despite the rapid development of model quality [@farjamPracticalGuideCase2026; @ashwinUsingLargeLanguage2025]. Previous work indicates that the way a model is instructed (the prompt design) affects the quality of its codings: whether the prompt gives examples for each code, whether the model has to give its reasoning for a coding, whether it has to quote the passage of the text that supports the coding, and how many codes it is asked about in one prompt. The goal of this study is to test how these four prompt factors, alone and in combination, change the agreement of a language model's codings with human codings and how often the model abstains, in four human-coded datasets.
+
+### Q2 — Research Questions
+
+#### RQ1 — Main Effects
+
+Which of the four prompt factors affect the model’s answer quality or its abstention rate?
+
+* **What answers the question.** A practically meaningful difference between levels of a prompt factor, averaged over the other factors.
+* **Statistical criterion.** One answer per prompt factor, dataset and outcome: credibly relevant if at least one contrast between two factor levels is relevant in size; practically equivalent if every contrast is equivalent in size; inconclusive otherwise.
+* **Measure.** Pairwise contrasts of marginal (level) means
+   * Subtract the mean over all settings at one level from the mean over all settings at the other.
+
+#### RQ2 — Interactions
+
+Which pairs of prompt factors interact in their effects on the model’s answer quality or its abstention rate?
+
+* **What answers the question.** A practically meaningful change in the effect of one prompt factor across levels of another.
+* **Statistical criterion.** A credibly relevant interaction contrast for the factor pair, using the measure below that matches the number of levels.
+* **Measure for $2\times2$.** Signed interaction contrast (difference of differences)
+   * Subtract the effect of one factor at one level of the second factor from its effect at the other level.
+* **Measure for $2\times K$, $K>2$.** Maximum absolute pairwise interaction contrast
+   * Calculate the effect of the binary factor at every level of the other factor. On each draw, subtract the smallest effect from the largest.
+
+Interactions of three or four factors are not analysed.
+
+#### RQ3 — Best Levels and Combinations of Levels
+
+Which level of the number of codes per prompt, and which combination of levels of all four prompt factors, may yield the highest answer quality or the lowest abstention rate?
+
+* **What answers the question.** A set of levels, or of combinations of levels, likely to contain the best candidate for the outcome.
+* **Statistical criterion.** The smallest set with at least `r win_pct`% posterior probability of containing the best.
+* **Procedure.** Bayes-$P^\ast$ subset selection [@guptaSubsetSelectionProcedures1985].
+   * Add candidates in descending order of their probability of being best until those probabilities total at least `r win_pct`%.
+
+#### RQ4 — Comparison Across Datasets
+
+How consistent are the findings on main effects, interactions, and best levels or combinations of levels across datasets?
+
+* **What answers the question.** A comparison of how main effects and interactions are classified across datasets and how many datasets include each level or combination of levels in their best set.
+* **Procedure.** Comparison of classifications and best-set membership
+   * **Effects and interactions.** Count how many datasets share each effect and interaction classification.
+   * **Best sets.** Count how many datasets have each level, and each combination of levels, in their best set.
+
+## Design
+
+### Q3 — Outcome Variables
+
+The outcomes measured in the present study are answer quality and abstention rate. Answer quality here means the agreement of model-generated answers with human codes. It is calculated as the share of correct answers corrected for guessing; the research questions are answered with it. Cohen's kappa between the model's answers and the human codes is reported as a description.
+
+The model has the possibility to abstain from assigning a code. How abstentions are scored is described under "Measures and Their Roles". The better the model or the prompt, the higher the answer quality and the lower the abstention rate.
+
+One judgment is the model's answer for one code and one text. All outcomes are computed for each prompt setting within each dataset.
+
+### Q4 — Experimental Design
+
+The study is a 2 × 2 × 2 × `r length(V$grouping_levels)` design of 4 prompt factors (`r V$prompt_settings` conditions in total, see @tbl-design).
+
+| Prompt factor | Levels |
+|---|---|
+| Examples (number of shots) | without, with |
+| Reasoning (chain of thought) | without, with |
+| Evidence quote (grounding) | without, with |
+| Number of codes per prompt | `r paste(V$grouping_levels, collapse = ", ")` |
+
+: Prompt factors and their levels {#tbl-design}
+
+**Examples.** The factor examples determines whether, in addition to a code's definitions, examples for the code are provided.
+
+**Reasoning.** The factor reasoning determines whether the model is instructed to give a brief justification for its value. The instruction added to the prompt:
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(instruction$reasoning)
+```
+
+**Quote.** The factor quote determines whether the model is required to provide a direct quote of the input text supporting its value. The instruction added to the prompt:
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(instruction$quote)
+```
+
+**Number of codes per prompt.** At the level single, each prompt asks about one code. At quarters, the codes are split over 4 prompts, at halves over 2 prompts. At all, one prompt asks about every code. @tbl-codes-per-prompt shows, per dataset, how many codes one text is asked about and how they are split into prompts; in Persuasion for Good a sentence is asked only about the codes of its speaker's role.
+
+```{r}
+#| echo: false
+#| results: asis
+# Codes asked per text and codes per prompt at each level, from the study's own selection and prompt builder on each
+# render. On a machine without the original data (exit status 3), the rows come from the file prompt_sizes.csv that
+# the same helper wrote.
+sizes_file <- file.path(repo, "preregistration", "prompt_sizes.csv")
+sizes_run <- processx::run(file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-m", "quali_coding.preregistration.prompt_sizes"), wd = repo, error_on_status = FALSE)
+sizes_saved <- utils::read.csv(sizes_file, colClasses = "character")
+if (sizes_run$status == 0L) {
+  prompt_sizes <- jsonlite::fromJSON(sizes_run$stdout)
+  prompt_sizes[] <- lapply(prompt_sizes, as.character)
+  if (!isTRUE(all.equal(prompt_sizes, sizes_saved, check.attributes = FALSE)))
+    message("prompt_sizes.csv differs from the original data; refresh it with prompt_sizes --write")
+} else if (sizes_run$status == 3L) {
+  prompt_sizes <- sizes_saved
+} else stop("Prompt sizes failed: ", sizes_run$stderr)
+stopifnot(setequal(prompt_sizes$level, V$grouping_levels))
+size_names <- c(quali_trends = "Quali-Trends", civic = "Civic", goemotions = "GoEmotions", persuasion = "Persuasion for Good")
+groups <- unique(prompt_sizes[, c("dataset", "role")])
+groups <- groups[order(match(size_names[groups$dataset], dataset_order), groups$role != "persuader"), ]
+cat("| Dataset | Codes asked |", paste(V$grouping_levels, collapse = " | "), "|\n", sep = " ")
+# The dashes set the widths of the columns: the dataset names and the codes asked get more room than the levels.
+cat("|", strrep("-", 30), "|", strrep("-", 22), "|",
+    paste(rep(strrep("-", 12), length(V$grouping_levels)), collapse = "|"), "|\n", sep = "")
+for (i in seq_len(nrow(groups))) {
+  z <- prompt_sizes[prompt_sizes$dataset == groups$dataset[i] & prompt_sizes$role == groups$role[i], ]
+  z <- z[match(V$grouping_levels, z$level), ]
+  codes <- as.integer(z$codes[1L]); topics <- as.integer(z$topics[1L])
+  asked <- if (topics > 0L) paste0(codes, " (", topics, " facets × ", codes / topics, " aspects)") else codes
+  cells <- ifelse(as.integer(z$prompts) == codes & codes > 1L, paste(z$prompts, "× 1"), z$sizes)
+  name <- paste0(size_names[[groups$dataset[i]]], if (nzchar(groups$role[i])) paste0(", ", groups$role[i]))
+  cat("|", name, "|", asked, "|", paste(cells, collapse = " | "), "|\n")
+}
+cat("\n: Codes asked per text, and the codes in each prompt one text gets at each level of the number of codes per ",
+    "prompt (\"33 × 1\": 33 prompts with one code each). Quali-Trends splits whole facets. {#tbl-codes-per-prompt}\n", sep = "")
+```
+
+### Q5 — Experimental Procedure
+
+For an overview of the experimental procedure, see @fig-procedure.
+
+```{r}
+#| label: fig-procedure
+#| fig-cap: "Experimental procedure."
+#| fig-alt: "Codebook and experimental design feed the prompt. The dataset is imported and split into texts and human codes. Prompt and texts go to the language model. Its answer gives the abstention rate and, together with the human codes, the answer quality."
+#| echo: false
+# The drawing as an SVG file, with the number of prompt settings and the model name read from the study code.
+# Every output format takes this one file: HTML shows it, PDF gets it converted by rsvg-convert, Word embeds it.
+source(file.path(repo, "preregistration", "figure_palette.R"))
+source(file.path(repo, "preregistration", "procedure_figure.R"))
+procedure_file <- knitr::fig_path(".svg")
+dir.create(dirname(procedure_file), recursive = TRUE, showWarnings = FALSE)
+writeLines(procedure_svg(V$prompt_settings, study_settings$model), procedure_file)
+knitr::include_graphics(procedure_file)
+```
+
+## Implementation
+
+### Q6 — Software Libraries
+
+```{r}
+#| include: false
+# Versions of the software this render runs with.
+tool_version <- function(command, args) {
+  out <- processx::run(command, args, wd = repo)
+  regmatches(out$stdout, regexpr("[0-9]+(\\.[0-9]+)+", out$stdout))
+}
+software <- c(
+  targets = as.character(packageVersion("targets")),
+  python = tool_version(file.path(repo, ".venv", "bin", "python"), "--version"),
+  r = paste(R.version$major, R.version$minor, sep = "."),
+  quarto = tool_version("quarto", "--version"),
+  knitr = as.character(packageVersion("knitr")),
+  rmarkdown = as.character(packageVersion("rmarkdown")),
+  processx = as.character(packageVersion("processx")),
+  openai = trimws(processx::run(file.path(repo, ".venv", "bin", "python"),
+    c("-B", "-c", "import importlib.metadata as m; print(m.version('openai'))"), wd = repo)$stdout)
+)
+stopifnot(!anyNA(software), all(nzchar(software)))
+```
+
+All libraries that are used in this study and their versions are specified in `pyproject.toml` and `uv.lock` (Python) and in `renv.lock` (R). The most important are:
+
+| Library or tool | Version |
+|---|---|
+| Python with its standard library | `r software[["python"]]` |
+| openai (Python library) | `r software[["openai"]]` |
+| R, base and stats | `r software[["r"]]` |
+| processx (R package) | `r software[["processx"]]` |
+| targets (R package) | `r software[["targets"]]` |
+| Quarto, with knitr and rmarkdown | `r software[["quarto"]]`, `r software[["knitr"]]`, `r software[["rmarkdown"]]` |
+
+: Important libraries and tools {#tbl-software}
+
+Python builds the prompts, validates the answers and prepares the scoring; the openai library sends the requests to the provider; R computes the outcomes, the bootstrap and the tables; processx starts every Python step from R; targets runs all steps of the study in a fixed order and reruns only what changed; Quarto, with knitr and rmarkdown, renders this document and reads its values from the study code on each render.
+
+### Q7 — Hardware
+
+The study runs on a MacBook Pro (Apple M5 Max, 18 cores, 48 GB memory, macOS 26.6.2). No graphics processor or other special hardware is used. The results should not depend on the hardware: the computations use fixed random seeds and recorded software versions, the prompts are fixed by their SHA-256 values, and the model's answers are generated on the provider's servers.
+
+The only service outside this computer that the study accesses is the OpenAI API, for answer generation. Setting up the software environment additionally downloads the recorded package versions from the public package repositories (PyPI for Python, a dated snapshot of CRAN for R).
+
+### Q8 — Parameter Settings
+
+#### Language Model
+
+The language model used for answer generation is `r study_settings$model` with the built-in reasoning effort set to "`r study_settings$reasoning_effort`". Requests are sent through the OpenAI Batch API to the endpoint `r instruction$endpoint`. A request the provider has not run after `r 1 + collection_integer(policy, "Not-Run-Max-Resends")` batch submissions may be sent on its own, without the Batch API, with identical content and settings; its answer retries are then sent the same way. The answer format is a JSON schema enforced by the provider (strict mode): the model can only return the fields and answer labels the request allows. The answer to one request is limited to `r n_fmt(collection_integer(policy, "Main-Answer-Token-Cap"))` tokens. An answer that cannot be used is asked again, up to `r collection_integer(policy, "Response-Max-Retries")` times. An answer whose form was corrected without a change to its content counts as valid. Requests the provider never ran are left out of all outcomes and reported. `r if (collection_logical(policy, "Delete-Files-At-Provider")) "Once the answers of a batch are stored locally, its request and answer files are deleted at the provider."` Each prompt is run `r study_settings$runs_per_prompt` time. No sampling settings such as temperature are set. These settings are held constant across all `r V$prompt_settings` prompt settings.
+
+#### Prompt
+
+Each request to the language model consists of a system message with the instructions and the codes, and a user message with the text to be coded (@fig-prompt). Most parts are the same in all `r V$prompt_settings` prompt settings; the example of each code, the quote and reasoning instructions and the number of codes in one prompt change with the setting (see Q4). The texts of the fixed parts are in the [Appendix](#prompt-texts).
+
+```{r}
+#| label: fig-prompt
+#| fig-cap: "Parts of one request to the language model, in the order of the real prompt."
+#| fig-alt: "The parts of one request to the language model, in the order the study code builds them."
+#| echo: false
+# The drawing as an SVG file, with the parts and their order read from the settings files the prompt builder uses.
+source(file.path(repo, "preregistration", "prompt_figure.R"))
+prompt_file <- knitr::fig_path(".svg")
+dir.create(dirname(prompt_file), recursive = TRUE, showWarnings = FALSE)
+writeLines(prompt_svg(prompt$figure), prompt_file)
+knitr::include_graphics(prompt_file)
+```
+
+**Role and rules.** The same role sentence and general rules in all prompts; rule 1 mentions the context only in Civic and Persuasion for Good.
+
+**Task.** One task text per dataset; in Civic and Persuasion for Good an instruction on how to use the context; in Civic the dataset's task rules; then the possible values and the answer line.
+
+**Codes.** One block per code: its name as heading; in Persuasion for Good a line with the speaker's role, in Quali-Trends a line with the aspect; then the definition and, where the codebook has them, rules and possible values; with examples, one example with its value. The name of a code is the emotion in GoEmotions and the codebook's name in Civic; in Persuasion for Good it is one of `r prompt$persuasion_names` names written for this study. In Quali-Trends each of the `r prompt$facets` facets has `r length(prompt$aspects)` codes, one per aspect (`r paste(unlist(prompt$aspects), collapse = ", ")`): the heading is the facet, and the code's name is the facet with the aspect. The order of the codes is shuffled once per text and is the same in all settings; in Quali-Trends the facets are shuffled and the aspects of a facet stay together, in the coding guide's order. In Persuasion for Good a sentence is asked only about the codes of its speaker's role.
+
+**Codebook texts.** The definitions, rules and possible values are the codebooks' texts, with the following changes. Civic: `r codebook_changes$civic_rules_left_out` of the codebook's task rules are left out and `r codebook_changes$civic_rules_reworded` is reworded; example sentences are removed from `r codebook_changes$civic_rules_cut` task rules, and pointers to the example column of the printed codebook from `r codebook_changes$civic_definitions_cut` definitions; `r codebook_changes$civic_corrected` passage of a definition is corrected; the code "Not felt" has no definition in the codebook and is defined by the codebook's rule for it. Persuasion for Good: the `r codebook_changes$persuasion_added` codes without a definition in the codebook have one written for this study; example sentences inside the definition or rule are removed for `r codebook_changes$persuasion_cut` codes. Quali-Trends: each definition names its facet; "Missing" and "keine Angabe" are not listed as possible values, and the codebook's lines on them say "not enough information" instead; the rule on how to copy a quote is left out. All changes are part of the published code.
+
+**How to respond.** With quote and with reasoning, the instruction follows the codes. The answer format is enforced by the provider (see Language Model): the model answers for each code under the code's name, the quote first, then the reasoning, then the value, each only where the setting asks for it. The value is Yes, No or "not enough information"; in Quali-Trends one of the code's possible values or "not enough information".
+
+**User message.** In Persuasion for Good the speaker's role; then the target text and its context, each between markers (Civic: the report before and the report after among the same person's selected reports; Persuasion for Good: the earlier sentences of the same message and each speaker's latest earlier message; GoEmotions and Quali-Trends: no context); then the closing line. No text is cut or shortened, except that in Quali-Trends the `r sel("quali_trends", "example_passages_cut")` passages that serve as examples are cut from their `r sel("quali_trends", "example_interviews_cut")` interviews and replaced by "`r placeholder`".
+
+**Language.** The instructions are in English; the Quali-Trends codebook texts, the Quali-Trends interviews and the Civic reports are in German.
+
+## Data
+
+### Datasets {#datasets}
+
+The study examines 4 existing human-coded datasets. 2 datasets have not been analyzed before [Quali-Trends, @dietrichDynamischeProzesseEntwicklung2026; Civic, @mayerDailyCivicIdentity2026]. Additionally, it re-analyses 2 datasets, GoEmotions [@demszkyGoEmotionsDatasetFineGrained2020] and Persuasion for Good [@wangPersuasionGoodPersonalized2019].
+
+```{r}
+#| include: false
+# Words per text unit in the original texts the selection rules admit (the evaluation texts), computed by
+# the study's own readers on each render. A word is a whitespace-separated token of the text as the model
+# receives it. On a machine without the original data (exit status 3), the numbers come from the file
+# text_lengths.csv that the same helper wrote.
+lengths_file <- file.path(repo, "preregistration", "text_lengths.csv")
+lengths_run <- processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-m", "quali_coding.preregistration.text_lengths"),
+  wd = repo, error_on_status = FALSE
+)
+lengths_saved <- utils::read.csv(lengths_file, stringsAsFactors = FALSE)
+if (lengths_run$status == 0L) {
+  text_lengths <- jsonlite::fromJSON(lengths_run$stdout)
+  if (!isTRUE(all.equal(text_lengths, lengths_saved, check.attributes = FALSE)))
+    message("text_lengths.csv differs from the original data; refresh it with text_lengths --write")
+} else if (lengths_run$status == 3L) {
+  text_lengths <- lengths_saved
+} else stop("Word statistics failed: ", lengths_run$stderr)
+stopifnot(identical(paste(text_lengths$dataset, text_lengths$unit),
+                    c("quali_trends interview", "civic report", "goemotions comment",
+                      "persuasion sentence", "persuasion dialogue")))
+words_cell <- function(dataset, unit) {
+  row <- text_lengths[text_lengths$dataset == dataset & text_lengths$unit == unit, ]
+  paste(row$p10, row$median, row$mean, row$p90, sep = " / ")
+}
+```
+
+| Dataset | Text unit | Source | Words per text unit |
+|---|---|---|---|
+| Quali-Trends | interview | @dietrichDynamischeProzesseEntwicklung2026 | `r words_cell("quali_trends", "interview")` |
+| Civic | daily experience sampling report | @mayerDailyCivicIdentity2026 | `r words_cell("civic", "report")` |
+| GoEmotions | Reddit comment | @demszkyGoEmotionsDatasetFineGrained2020 | `r words_cell("goemotions", "comment")` |
+| Persuasion for Good | persuasion dialogue | @wangPersuasionGoodPersonalized2019 | sentence: `r words_cell("persuasion", "sentence")`<br>`\newline{}`{=latex}dialogue: `r words_cell("persuasion", "dialogue")` |
+
+: The four datasets {#tbl-datasets}
+
+::: {.table-note}
+Presented are the 10% percentile, median, mean, and 90% percentile.
+:::
+
+### Selection of Texts
+
+**From the source to the selected texts**
+
+@tbl-exclusions shows, per dataset, the texts in the source, the steps that exclude texts, and the texts selected for the study with how they are selected.
+
+```{r}
+#| echo: false
+#| results: asis
+# From the source to the selected texts: one block per dataset, its name as a heading row over both columns. A pandoc
+# grid table, so that the merged cells hold in every output format; built here because the counts change the widths.
+votes <- collection_integer(policy, "GoEmotions-Votes-For-An-Emotion")
+steps <- list(
+  `Quali-Trends` = rbind(
+    c("In the source", paste(sel("quali_trends", "source_interviews"), "interviews")),
+    c("Excluded", "none"),
+    c("Selected: all interviews", paste(sel("quali_trends", "selected_interviews"), "interviews"))),
+  Civic = rbind(
+    c("In the source", paste(sel("civic", "source_reports"), "reports from", sel("civic", "source_people"), "people")),
+    c("Reports used as examples", paste0("−", sel("civic", "example_reports"))),
+    c("Empty reports", paste0("−", sel("civic", "empty_reports"))),
+    c("Selected: all remaining reports",
+      paste(sel("civic", "selected_reports"), "reports from", sel("civic", "selected_people"), "people"))),
+  GoEmotions = rbind(
+    c("In the source", paste(sel("goemotions", "source_comments"), "comments")),
+    c("Marked very unclear by a rater", paste0("−", sel("goemotions", "very_unclear"))),
+    c(paste("No emotion reached", votes, "rater votes"), paste0("−", sel("goemotions", "insufficient_votes"))),
+    c(paste("Several emotions reached", votes, "votes"), paste0("−", sel("goemotions", "several_emotions"))),
+    c("Used as examples", paste0("−", sel("goemotions", "example_comments"))),
+    c("Remaining for the draw", paste(sel("goemotions", "remaining_comments"), "comments")),
+    c(paste0("Selected: random draw, up to ", collection_integer(policy, "GoEmotions-Comments-Per-Emotion"),
+             " per emotion, ", collection_integer(policy, "GoEmotions-Neutral-Comments"), " neutral"),
+      paste(sel("goemotions", "selected_comments"), "comments"))),
+  `Persuasion for Good` = rbind(
+    c("In the source", paste(sel("persuasion", "source_sentences"), "sentences in", sel("persuasion", "source_dialogues"),
+                              "dialogues")),
+    c("Dialogues used as examples", paste0("−", sel("persuasion", "example_dialogues"), " dialogues (",
+                                           sel("persuasion", "example_sentences"), " sentences)")),
+    c("Remaining for the draw", paste(sel("persuasion", "remaining_sentences"), "sentences in",
+                                      sel("persuasion", "remaining_dialogues"), "dialogues")),
+    c(paste0("Selected: random draw, up to ", collection_integer(policy, "Persuasion-Sentences-Per-Label"),
+             " per speaker role and first label, spread over dialogues"),
+      paste(sel("persuasion", "selected_sentences"), "sentences from", sel("persuasion", "selected_dialogues"), "dialogues"))))
+stopifnot(identical(names(steps), dataset_order))
+pad <- function(x, n) paste0(x, strrep(" ", n - nchar(x, type = "chars")))
+titles <- paste0("**", names(steps), "**")
+# Long cells run over several lines: the source width of a column sets its share of the page width.
+wrap1 <- 26L; wrap2 <- 20L
+w1 <- max(nchar(c("Step", unlist(lapply(unlist(lapply(steps, `[`, , 1L)), strwrap, wrap1))), type = "chars"))
+w2 <- max(nchar(c("Texts", unlist(lapply(unlist(lapply(steps, `[`, , 2L)), strwrap, wrap2))), type = "chars"),
+          max(nchar(titles)) - w1 - 3L)
+rule <- function(ch) paste0("+", strrep(ch, w1 + 2L), "+", strrep(ch, w2 + 2L), "+")
+row <- function(a, b) {
+  a <- strwrap(a, wrap1); b <- strwrap(b, wrap2)
+  n <- max(length(a), length(b))
+  a <- c(a, rep("", n - length(a))); b <- c(b, rep("", n - length(b)))
+  paste0("| ", pad(a, w1), " | ", pad(b, w2), " |")
+}
+out <- c(rule("-"), row("Step", "Texts"), rule("="))
+for (k in seq_along(steps)) {
+  out <- c(out, paste0("| ", pad(titles[k], w1 + w2 + 3L), " |"), rule("-"))
+  for (i in seq_len(nrow(steps[[k]]))) out <- c(out, row(steps[[k]][i, 1L], steps[[k]][i, 2L]), rule("-"))
+}
+cat(out, "", ": From the source to the selected texts, per dataset. {#tbl-exclusions}", "", sep = "\n")
+```
+
+::: {.table-note}
+The steps apply in this order; a text is counted at the first step that removes it. GoEmotions: every emotion has an example; one example comment had already been removed at an earlier step, so only the others are counted as used as examples. Civic: the reports removed as examples are the ones the coding guide uses as examples, also for codes that are not asked.
+:::
+
+```{r}
+#| include: false
+# Texts available and selected per label, from the study's own selection on each render. Available: texts
+# with that label after all exclusions. On a machine without the original data (exit status 3), the counts
+# come from the file label_counts.csv that the same helper wrote.
+counts_file <- file.path(repo, "preregistration", "label_counts.csv")
+counts_run <- processx::run(
+  file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-m", "quali_coding.preregistration.label_counts"),
+  wd = repo, error_on_status = FALSE
+)
+counts_saved <- utils::read.csv(counts_file, stringsAsFactors = FALSE)
+if (counts_run$status == 0L) {
+  label_counts <- jsonlite::fromJSON(counts_run$stdout)
+  if (!isTRUE(all.equal(label_counts, counts_saved, check.attributes = FALSE)))
+    message("label_counts.csv differs from the original data; refresh it with label_counts --write")
+} else if (counts_run$status == 3L) {
+  label_counts <- counts_saved
+} else stop("Label counts failed: ", counts_run$stderr)
+label_counts <- label_counts[order(match(label_counts$role, c("", "persuader", "persuadee")),
+                                   label_counts$position), ]
+emotion_cap <- collection_integer(policy, "GoEmotions-Comments-Per-Emotion")
+neutral_cap <- collection_integer(policy, "GoEmotions-Neutral-Comments")
+label_cap <- collection_integer(policy, "Persuasion-Sentences-Per-Label")
+label_counts$cap <- ifelse(label_counts$dataset == "persuasion", label_cap,
+                           ifelse(label_counts$label == "neutral", neutral_cap, emotion_cap))
+stopifnot(label_counts$selected == pmin(label_counts$available, label_counts$cap),
+          sum(label_counts$label == "neutral") == 1L,
+          setequal(label_counts$role[label_counts$dataset == "persuasion"], c("persuader", "persuadee")))
+neutral <- label_counts[label_counts$label == "neutral", ]
+stopifnot(neutral$position == max(label_counts$position[label_counts$dataset == "goemotions"]))
+label_group <- function(rows) {
+  list(labels = nrow(rows), below_cap = sum(rows$available < rows$cap),
+       min = n_fmt(min(rows$available)), max = n_fmt(max(rows$available)),
+       mean = n_fmt(round(mean(rows$available))), median = n_fmt(round(stats::median(rows$available))))
+}
+emotions <- label_group(label_counts[label_counts$dataset == "goemotions" & label_counts$label != "neutral", ])
+persuader <- label_group(label_counts[label_counts$role == "persuader", ])
+persuadee <- label_group(label_counts[label_counts$role == "persuadee", ])
+```
+
+**GoEmotions.** For `r emotions$below_cap` of the `r emotions$labels` emotions, fewer than `r emotion_cap` comments were available in the dataset. In that case, all available comments were selected. The number of available comments per emotion ranged from `r emotions$min` to `r emotions$max` (mean `r emotions$mean`, median `r emotions$median`). In addition, `r n_fmt(neutral$selected)` of `r n_fmt(neutral$available)` neutral comments were selected (see @tbl-labels-goemotions). A comment is neutral if no emotion reached `r votes` rater votes and "neutral" did.
+
+**Persuasion for Good.** For `r persuader$below_cap` of the `r persuader$labels` persuader labels and `r persuadee$below_cap` of the `r persuadee$labels` persuadee labels, fewer than `r label_cap` sentences were available in the dataset. In that case, all available sentences were selected. The number of available sentences per label ranged from `r persuader$min` to `r persuader$max` for the persuader (mean `r persuader$mean`, median `r persuader$median`) and from `r persuadee$min` to `r persuadee$max` for the persuadee (mean `r persuadee$mean`, median `r persuadee$median`; see @tbl-labels-persuasion). The labels include "other", which is drawn like a label but is not a code.
+
+```{r}
+#| include: false
+# The Civic codes of the codebook that the prompts never ask, from the selection code. The sentence below
+# names them; the render stops if the code names others.
+civic_never_asked <- strsplit(trimws(processx::run(file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", paste("from quali_coding.preregistration import civic",
+                      "print('|'.join(sorted(civic.OMITTED)))", sep = "\n")), wd = repo)$stdout), "|", fixed = TRUE)[[1]]
+stopifnot(identical(civic_never_asked, c("other_activity", "other_topic")))
+```
+
+In Civic, a code is asked only if at least `r collection_integer(policy, "Civic-Minimum-Yes-Reports")` of the selected reports have the human code Yes for it. The codebook's two codes "Other", one among the activities and one among the topics, are never asked.
+
+### Preregistration Data Access
+
+* Access before registration: the benchmark texts and human ratings were used to count texts and codes, to describe text length, to draw texts per label in GoEmotions and Persuasion for Good, to leave out Civic codes with few human-Yes reports, and to select and trace codebook examples.
+* No LLM answer generation has been performed on the benchmark data before preregistration
+
+### Rationale for the Choice of Datasets
+
+The first two datasets, Quali-Trends and Civic, are from an educational psychology context and are provided by the authors; Civic is not published yet. The other two, GoEmotions and Persuasion for Good, were selected because they are publicly available, have human annotations and are used in other LLM studies [@niuTextEmotionUnveiling2024; @koconChatGPTJackAll2023; @anglinEmpiricalPromptEngineering2026; @petrovaHowMuchDoes2026; @jaipersaudHowLLMsPersuade2025; @abdulhaiMoralFoundationsLarge2023]. Overall, the text units are diverse: long interviews, reports from experience sampling, dialogue, and internet comments (for the length distribution of texts, see @tbl-datasets).
+
+### Data Split
+
+NA
+
+## Analysis
+
+### Q9 — Analysis Plan
+
+#### General (Holds for All Research Questions)
+
+##### Measures and Their Roles
+
+```{r}
+#| include: false
+# Possible values of a Quali-Trends code, by aspect, from the codebook file that the pipeline's rehearsal reads.
+qt_book <- jsonlite::read_json(file.path(repo, "codebook", "rehearsal", "quali-trends.json"))
+qt_k <- sort(unique(lengths(lapply(qt_book, `[[`, "options"))), decreasing = TRUE)
+stopifnot(length(qt_book) > 0L, all(qt_k >= 2L))
+qt_values <- if (length(qt_k) > 1L) paste(paste(head(qt_k, -1L), collapse = ", "), "or", tail(qt_k, 1L)) else as.character(qt_k)
+```
+
+**Human abstentions.** Some human codes are like an abstention, in the sense that the text does not give enough information to select one of the presented codes. These options have different formulations in the different datasets: "Missing" or "keine Angabe" in Quali-Trends, "neutral" in GoEmotions, and "other" in Persuasion for Good. In the experimental prompts they are presented as the option "not enough information" for all datasets, to be chosen "if the target text gives no basis for choosing a value". Such human codes are called human abstentions, the model's answer "not enough information" a model abstention.
+
+::: {.narrow-table}
+
+| Human | Model | Answer quality | Abstention rate |
+|---|---|---|---|
+| a code | the same | correct | not abstained |
+| a code | a different one | incorrect | not abstained |
+| a code | model abstention | not scored | abstained |
+| human abstention | model abstention | correct | left out |
+| human abstention | gives a code\* | incorrect | left out |
+| human abstention | No (Yes/No datasets only) | correct | left out |
+
+:::
+
+::: {.table-note}
+\* "gives a code" means: Yes in the Yes/No datasets, a value in Quali-Trends.
+:::
+
+The table holds for all datasets. Only valid answers (returned in the required answer format) are counted. Judgments without a human code are left out.
+
+**Answer quality.** The reference of the main analysis is one human code per judgment: in Quali-Trends the first rater's code; in Civic the consensus coding; in GoEmotions Yes for the comment's one emotion and No for the other emotions (neutral comments are human abstentions); in Persuasion for Good Yes if the code is the sentence's first or second label (sentences labelled "other" are human abstentions). The human coders of Quali-Trends coded by the rules of the coding guide of 29 October 2026, which the prompts follow too. A model answer counts as correct when its label equals the human label exactly. The calculation of answer quality differs between the datasets with Yes/No codes (GoEmotions, Civic, Persuasion for Good) and Quali-Trends, where a code has `r qt_values` possible values. The formulae for the two calculations are presented in @eq-quality-yesno (Yes/No codes) and @eq-quality-trends (Quali-Trends).
+
+$$\text{answer quality}_{\text{code}} = \frac{n_{\text{yes},\text{yes}}}{n_{\text{yes},\text{yes}} + n_{\text{yes},\text{no}}} + \frac{n_{\text{no},\text{no}} + n_{\text{abst},\text{no}} + n_{\text{abst},\text{abst}}}{n_{\text{no},\text{yes}} + n_{\text{no},\text{no}} + n_{\text{abst},\text{any}}} - 1$$ {#eq-quality-yesno}
+
+In the formulae, $n_{\text{human},\text{model}}$ is the number of judgments with this human code and this valid model answer. "abst" stands for a human abstention or a model abstention, "code" for any human code that is not a human abstention, and "any" for any valid model answer. Here the human code "no" stands for the texts that have another label, and "abst" for the "neutral" comments and the "other" sentences.
+
+`r recheck("yes_no")`
+
+A model whose answer does not depend on the text gets two shares that add up to 1, and so an answer quality of 0. In Quali-Trends, the answer quality of one code is calculated from its judgments: a correct answer counts 1 and an incorrect answer counts $-1/(k - 1)$:
+
+$$\text{answer quality}_{\text{code}} = \frac{\text{correct answers} - \sum_{\text{incorrect answers}} \frac{1}{k - 1}}{\text{scored judgments}}$$ {#eq-quality-trends}
+
+`r recheck("quali_trends")`
+
+Scored are the judgments with a human value and a model value, and the judgments with a human abstention and any valid model answer. Correct is the same value, or a human abstention with a model abstention. $k$ is the number of labels of the question, plus one for a human abstention. A model that picks a label at random gets 0 on average. In both cases full agreement gives 1.
+
+In all four datasets, the answer quality of a prompt setting is the mean of the answer qualities of its codes; every code counts the same.
+
+A code counts 0 for a prompt setting: in the datasets with Yes/No codes if a denominator of its formula is 0, in Quali-Trends if the model abstains on every judgment of that code with a human code.
+
+**Abstention rate.** The share of valid answers in which the model answers "not enough information", among the judgments with a human code (@eq-abstention):
+
+$$\text{abstention rate} = \frac{n_{\text{code},\text{abst}}}{n_{\text{code},\text{any}}}$$ {#eq-abstention}
+
+`r recheck("abstention")`
+
+##### Bayesian Bootstrap
+
+Statistical inference is based on the Bayesian bootstrap [@rubinBayesianBootstrap1981]. @tbl-units shows, per dataset, the text that is coded and the unit that receives one weight. All texts of a unit share its weight; each text keeps its own score, and nothing is averaged within a unit.
+
+| Dataset | Coded text | Unit that receives one weight |
+|---|---|---|
+| Quali-Trends | interview (`r sel("quali_trends", "selected_interviews")`) | interview (`r sel("quali_trends", "selected_interviews")`) |
+| Civic | daily report (`r sel("civic", "selected_reports")`) | participant (`r sel("civic", "selected_people")`) |
+| GoEmotions | comment (`r sel("goemotions", "selected_comments")`) | `r goemotions_unit[["unit"]]` (`r sel("goemotions", goemotions_unit[["count"]])`) |
+| Persuasion for Good | sentence (`r sel("persuasion", "selected_sentences")`) | dialogue (`r sel("persuasion", "selected_dialogues")`) |
+
+: Coded texts and the units that receive one bootstrap weight. {#tbl-units}
+
+In each draw, every unit receives a random weight from a flat Dirichlet distribution, so the weights of all units in the dataset sum to one. All scores from one unit (every question, rater and prompt setting) carry that unit's weight. Each outcome is then computed with weighted counts: in the formulas above, every judgment counts with the weight of its unit. Because all prompt settings share the same weights within a draw, differences between settings are computed on paired draws; datasets are weighted independently. Over `r format(study_bootstrap$final_draws, big.mark = ",")` draws, the outcomes approximate the posterior distribution of each setting's outcome and of each difference. The intervals do not include variation between repeated runs of the model; each prompt is run `r if (as.integer(study_settings$runs_per_prompt) == 1L) "once" else paste(study_settings$runs_per_prompt, "times")`. The draws start from a fixed random seed (`r study_bootstrap$seed`). The draw of the texts and the order of the codes use the same seed.
+
+**Check of the draws.** All labels of differences and all best sets (see Inference Criteria and Best Sets) are also determined from the first half and from the second half of the draws. If a label or a best set differs between the two halves, the number of draws is doubled once, to `r format(2L * study_bootstrap$final_draws, big.mark = ",")`, and all results are taken from these draws. In addition, the analysis is repeated with `r length(study_bootstrap$seed_offsets)` other random seeds and the same number of draws. Labels and best sets that differ between the two halves or between the seeds are listed in a table with the results; the results reported are those of the first seed.
+
+@fig-bootstrap shows the calculation for one prompt setting in a dataset with Yes/No codes.
+
+```{r}
+#| label: fig-bootstrap
+#| fig-cap: "From codes to the bootstrap posterior, for one prompt setting. The codes and their answer quality values are an invented example."
+#| fig-alt: "Within one bootstrap draw, answer quality is calculated per code and averaged to one value for the prompt setting. Repeating the draw gives a distribution of values per setting. From these distributions come differences between levels, the best set of levels or combinations of levels, and interactions."
+#| echo: false
+# The drawing as an SVG file, with the number of draws and of prompt settings read from the study code.
+source(file.path(repo, "preregistration", "figure_palette.R"))
+source(file.path(repo, "preregistration", "bootstrap_figure.R"))
+bootstrap_file <- knitr::fig_path(".svg")
+dir.create(dirname(bootstrap_file), recursive = TRUE, showWarnings = FALSE)
+writeLines(bootstrap_svg(study_bootstrap$final_draws, V$prompt_settings), bootstrap_file)
+knitr::include_graphics(bootstrap_file)
+```
+
+Let $s$ index a joint Bayesian bootstrap draw. Let $m_j^{(s)}$ be the marginal mean at level $j$, and let $\mu_{aj}^{(s)}$ be the mean at levels $a,j$ of the two interacting factors. Average equally over the other factors within each draw. The signed region of practical equivalence (ROPE) is $[-\delta,+\delta]$ in outcome units.
+
+* RQ1, pairwise contrasts of marginal (level) means: $\Delta_{jk}^{(s)}=m_k^{(s)}-m_j^{(s)}$
+* RQ2, signed interaction contrast for $2\times2$: $I^{(s)}=(\mu_{11}^{(s)}-\mu_{01}^{(s)})-(\mu_{10}^{(s)}-\mu_{00}^{(s)})$
+* RQ2, maximum absolute pairwise interaction contrast for $2\times K$, $K>2$: $e_j^{(s)}=\mu_{1j}^{(s)}-\mu_{0j}^{(s)}$, then $M^{(s)}=\max_j e_j^{(s)}-\min_j e_j^{(s)}$
+* RQ3, Bayes-$P^\ast$ subset selection: Smallest set $B$ with $\sum_{c\in B}P(c\text{ is best})\ge `r win_p`$
+
+##### Inference Criteria
+
+The estimate from the observed sample (all weights equal) is reported. The inference criteria are based on the `r cri_pct`% credibility interval (CrI) of each bootstrap posterior distribution, taken from the `r 100 * study_interval_probs[1]`% to the `r 100 * study_interval_probs[2]`% quantile of the draws, and a region of practical equivalence [ROPE, @kruschkeRejectingAcceptingParameter2018]. The intervals are not corrected for the number of comparisons; all contrasts are named in this preregistration.
+
+
+Each difference is classified by where its `r cri_pct`% interval lies relative to zero and to the ROPE $[-\delta,+\delta]$, with $\delta$ = `r collection_integer(policy, "Comparison-Delta-Percentage-Points")` percentage points (see @tbl-size). Direction and size together give the difference one label (see @tbl-possibilities).
+
+| Interval | Classification |
+|---|---|
+| lies wholly above +`r collection_integer(policy, "Comparison-Delta-Percentage-Points")` or wholly below −`r collection_integer(policy, "Comparison-Delta-Percentage-Points")` | relevant |
+| lies wholly between −`r collection_integer(policy, "Comparison-Delta-Percentage-Points")` and +`r collection_integer(policy, "Comparison-Delta-Percentage-Points")` | equivalent |
+| is negative and does not include zero | negative |
+| is positive and does not include zero | positive |
+
+: Classification of a difference by its `r cri_pct`% interval. ROPE: ±`r collection_integer(policy, "Comparison-Delta-Percentage-Points")` percentage points. {#tbl-size}
+
+An interval that ends exactly on a border of the ROPE is neither relevant nor equivalent.
+
+Where a difference is neither relevant nor equivalent, its size is open; where the interval includes zero, its direction is open.
+
+| Direction | Size | Label |
+|---|---|---|
+| positive | relevant | credibly relevant positive |
+| negative | relevant | credibly relevant negative |
+| positive | equivalent | credibly positive, practically equivalent |
+| negative | equivalent | credibly negative, practically equivalent |
+| open | equivalent | practically equivalent |
+| positive | open | credibly positive |
+| negative | open | credibly negative |
+| open | open | inconclusive |
+
+: The label a difference receives, depending on its direction and its size. {#tbl-possibilities}
+
+The maximum absolute pairwise interaction contrast (RQ2, interactions with the number of codes per prompt) cannot be negative and therefore has no direction. It is classified by its size alone: credibly relevant if its `r cri_pct`% interval lies wholly above the upper border $\delta$ of the ROPE, practically equivalent if the interval lies wholly below $\delta$, and inconclusive otherwise.
+
+##### Best Sets
+
+Best sets answer RQ3 and enter the comparison across datasets (RQ4). A best set is determined for two kinds of candidates: the `r length(V$grouping_levels)` levels of the factor number of codes per prompt, each averaged over the other factors, and the `r V$prompt_settings` combinations of levels, each with one level from every one of the four factors (the prompt settings).
+
+In each bootstrap draw, the best candidate is the one with the highest answer quality or, for abstention, the lowest abstention rate. A candidate's probability of being best is the share of draws in which it is the best [@bergerBayesianApproachRanking1988]. If several candidates are best in a draw, they share that draw equally. The best set is the smallest set $B$ of candidates with $\sum_{c\in B}P(c\text{ is best})\ge `r win_p`$ [Bayes-$P^\ast$ subset selection, @guptaSubsetSelectionProcedures1985]: candidates are added in descending order of their probability of being best until these probabilities total at least `r 100 * win_p`%.
+
+#### Secondary Analyses
+
+Where further human codes exist, answer quality is also calculated with them as the reference, in the same way as in the main analysis: in Quali-Trends with the second rater's codes, on the interviews that have them; in Civic once for each single coder, on the reports that coder coded. A separate analysis of the Quali-Trends consensus ratings adds no further information, because all consensus codes are equivalent to those of the first rater. Where a single coder coded a Civic report in several parts, a code is Yes for the report if the coder gave it to any part. For a single Civic coder, a code that the coder gave to none or to all of the reports gets no value and is left out of that coder's mean. GoEmotions and Persuasion for Good have one human code per judgment and no secondary analysis. The research questions are answered with the main analysis.
+
+For the prompt settings with quote or with reasoning, two descriptions are also reported: how often the model's quote is found in the target text, and how many words its reasoning has.
+
+#### Possible Visualisation of the Results
+
+@fig-example-rq1 to @fig-example-rq3 show how the answers to RQ1, RQ2 and RQ3 can be presented. They are drawn from generated scores, not from study data.
+
+```{r}
+#| include: false
+# Example figures: picture files that the pipeline of the generated scores
+# writes into preregistration/figures/ when it renders the results report. Their ROPE is the one of the
+# generated scores, read here from the plan of those scores.
+example_rope <- as.numeric(strsplit(trimws(processx::run(file.path(repo, ".venv", "bin", "python"),
+  c("-B", "-c", paste("import tomllib",
+    "m = tomllib.load(open('src/quali_coding/preregistration/planted_effects.toml', 'rb'))['margins']",
+    "print(m['accuracy'], m['abstention'])", sep = "\n")), wd = repo)$stdout), " ", fixed = TRUE)[[1]])
+stopifnot(length(example_rope) == 2L, !anyNA(example_rope), example_rope[1] == example_rope[2])
+example_rope_text <- paste0("±", format(round(100 * example_rope[1], 4)), " percentage points")
+```
+
+![Example of how the answer to RQ1 can look, with generated scores, not study data. Difference of each outcome with minus without examples, reasoning and evidence quote, per dataset. Point: estimate; vertical line: `r cri_pct`% credibility interval; dashed line: zero; grey band: the ROPE of the generated scores, `r example_rope_text` (the study uses ±`r collection_integer(policy, "Comparison-Delta-Percentage-Points")`).](figures/example-rq1-main-effects.png){#fig-example-rq1 fig-alt="Two panels, answer quality and abstention rate, with the difference per prompt factor and dataset."}
+
+![Example of how the answer to RQ2 can look, with generated scores, not study data: examples × number of codes per prompt, for answer quality, in three datasets. Left: mean for each combination of levels. Right: effect of examples (with minus without) at each number of codes per prompt. Vertical lines: `r cri_pct`% credibility intervals; dashed line: zero; grey band: the ROPE of the generated scores, `r example_rope_text` (the study uses ±`r collection_integer(policy, "Comparison-Delta-Percentage-Points")`).](figures/example-rq2-interaction-codes.png){#fig-example-rq2-codes fig-alt="Three rows of two panels, one row per dataset: means per combination of levels, and the effect of examples at each number of codes per prompt."}
+
+![Example of how the answer to RQ2 can look, with generated scores, not study data: reasoning × evidence quote, for answer quality, in one dataset. Left: mean for each combination of levels. Right: effect of reasoning (with minus without) without and with evidence quote. Lines and grey band as in @fig-example-rq2-codes.](figures/example-rq2-interaction-two-level.png){#fig-example-rq2-two-level fig-alt="Two panels for one dataset: means per combination of levels, and the effect of reasoning without and with evidence quote."}
+
+![Example of how the answer to RQ3 can look, with generated scores, not study data: the prompt settings in the best set of each dataset, for the abstention rate. Top: estimate (point) and `r cri_pct`% credibility interval (vertical line). Bottom: the levels of the four prompt factors of each setting.](figures/example-rq3-best-sets.png){#fig-example-rq3 fig-alt="Per dataset the prompt settings of its best set, with estimate and interval above and the levels of the four prompt factors below."}
+
+### Q10 — Error Analysis
+
+None.
+
+## Other
+
+### Q11 — Miscellaneous
+
+**Published materials and invented datasets.** The code, the codebooks and the texts of the prompts are published with this preregistration. The original texts and human codes of the four datasets are not part of the published materials; which of them can be published will be checked for the publication of the manuscript.
+
+So that readers can follow the workflow without the original data, the published materials contain an invented dataset for each of the four datasets: invented texts with invented human codes, generated by the study code. With these, every step runs without the original data and without access to the language model: the selection of texts, the building of the prompts, the checking and scoring of the answers, and the statistical analysis. In such a run the model's answers are simulated. Its results illustrate the workflow; they are not results of the study. A setting switches the code from the invented to the original data, for those who have them.
+
+## References
+
+::: {#refs}
+:::
+
+```{=latex}
+\newpage
+```
+
+## Appendix
+
+```{r}
+#| label: tbl-labels-goemotions
+#| tbl-cap: "GoEmotions: available and selected comments per label"
+#| echo: false
+goemotions_rows <- label_counts[label_counts$dataset == "goemotions", ]
+knitr::kable(data.frame(
+  Label = c(goemotions_rows$label, "Total"),
+  Available = n_fmt(c(goemotions_rows$available, sum(goemotions_rows$available))),
+  Selected = n_fmt(c(goemotions_rows$selected, sum(goemotions_rows$selected)))
+), align = "lrr")
+```
+
+::: {.table-note}
+Available: texts with this label after the exclusions. Selected: texts drawn for the study.
+:::
+
+```{r}
+#| label: tbl-labels-persuasion
+#| tbl-cap: "Persuasion for Good: available and selected sentences per speaker role and first label"
+#| echo: false
+persuasion_rows <- do.call(rbind, lapply(c("persuader", "persuadee"), function(role) {
+  rows <- label_counts[label_counts$role == role, ]
+  data.frame(
+    `Speaker role` = role,
+    Label = c(rows$label, "Total"),
+    Available = n_fmt(c(rows$available, sum(rows$available))),
+    Selected = n_fmt(c(rows$selected, sum(rows$selected))),
+    check.names = FALSE
+  )
+}))
+knitr::kable(persuasion_rows, align = "llrr", row.names = FALSE)
+```
+
+::: {.table-note}
+Available: texts with this label after the exclusions. Selected: texts drawn for the study.
+:::
+
+### SHA-256 Values of the Generated Prompts {#freeze-values}
+
+The complete values to @tbl-freeze. Each value has 64 characters and is printed in two lines of 32.
+
+```{r}
+#| echo: false
+#| results: asis
+# The complete freeze values, from the rows the table in "Code Version and Materials" was built from.
+stopifnot(all(nchar(prompt_hashes$sha256) == 64L))
+for (i in seq_len(nrow(prompt_hashes)))
+  cat("**", hash_names[[prompt_hashes$dataset[i]]], "**\\\n`", substr(prompt_hashes$sha256[i], 1L, 32L), "`\\\n`",
+      substr(prompt_hashes$sha256[i], 33L, 64L), "`\n\n", sep = "")
+```
+
+### Prompt Texts {#prompt-texts}
+
+**Role sentence**, the same in all prompts:
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(prompt$role)
+```
+
+**General rules**, with context (Civic, Persuasion for Good) and without context (GoEmotions, Quali-Trends):
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(prompt$rules$context)
+cat("", sep = "\n")
+fenced(prompt$rules$no_context)
+```
+
+**Task text**, one per dataset:
+
+```{r}
+#| echo: false
+#| results: asis
+for (key in names(dataset_name)) {
+  cat("", paste0(dataset_name[[key]], ":"), "", sep = "\n")
+  fenced(prompt$tasks[[key]])
+}
+```
+
+**Context instruction** (Civic, Persuasion for Good):
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(prompt$context)
+```
+
+**Possible values**: the lead-in, then one text for GoEmotions, Civic and Persuasion for Good and one for Quali-Trends:
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(prompt$values_lead)
+cat("", "GoEmotions, Civic, Persuasion for Good:", "", sep = "\n")
+fenced(prompt$values$yes_no)
+cat("", "Quali-Trends:", "", sep = "\n")
+fenced(prompt$values$`quali-trends`)
+```
+
+**Answer line and closing line**, the same in all prompts:
+
+```{r}
+#| echo: false
+#| results: asis
+fenced(prompt$answer_line)
+fenced(prompt$closing)
+```

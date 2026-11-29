@@ -1,0 +1,100 @@
+{
+  "contract_version": "quali_trends_rating_contract_002",
+  "schema_version": "quali_trends_rating_schema_002",
+  "description": "Qualitativer Kodiervertrag für das Material des Quali-Trends-Papers.",
+  "confidence_values": ["niedrig", "mittel", "hoch"],
+  "items": [
+    {
+      "id": "kompetenz",
+      "label": "Kompetenz",
+      "kodierleitfaden_label": "Kompetent",
+      "scale": "1=stark inkompetent; 2=etwas inkompetent; 3=weder noch; 4=etwas kompetent; 5=sehr kompetent"
+    },
+    {
+      "id": "begeisterung",
+      "label": "Begeisterung",
+      "kodierleitfaden_label": "Begeistert",
+      "scale": "1=überhaupt nicht begeistert; 2=kaum begeistert; 3=etwas begeistert; 4=ziemlich begeistert; 5=sehr stark begeistert"
+    },
+    {
+      "id": "frustration",
+      "label": "Frustration",
+      "kodierleitfaden_label": "Frustriert",
+      "scale": "1=überhaupt nicht frustriert; 2=kaum frustriert; 3=etwas frustriert; 4=ziemlich frustriert; 5=sehr stark frustriert"
+    },
+    {
+      "id": "langeweile",
+      "label": "Langeweile",
+      "kodierleitfaden_label": "Gelangweilt",
+      "scale": "1=überhaupt nicht gelangweilt; 2=kaum gelangweilt; 3=etwas gelangweilt; 4=ziemlich gelangweilt; 5=sehr stark gelangweilt"
+    },
+    {
+      "id": "pruefungserwartung",
+      "label": "Prüfungserwartung",
+      "kodierleitfaden_label": "Prüfungserwartung",
+      "scale": "1=gar nicht können; 2=eher nicht können; 3=mittelgut können; 4=gut können; 5=sehr gut können"
+    },
+    {
+      "id": "freude_interesse",
+      "label": "Freude/Interesse",
+      "kodierleitfaden_label": "Freude/Interesse",
+      "scale": "1=überhaupt nicht gern; 2=eher nicht gern; 3=etwas gern; 4=ziemlich gern; 5=sehr gern"
+    },
+    {
+      "id": "wichtigkeit",
+      "label": "Wichtigkeit des Themas",
+      "kodierleitfaden_label": "Persönliche Wichtigkeit",
+      "scale": "1=überhaupt nicht wichtig; 2=eher nicht wichtig; 3=etwas wichtig; 4=ziemlich wichtig; 5=sehr wichtig"
+    },
+    {
+      "id": "nuetzlichkeit",
+      "label": "Nützlichkeit für Beruf",
+      "kodierleitfaden_label": "Nützlichkeit",
+      "scale": "1=überhaupt nicht nützlich; 2=eher nicht nützlich; 3=etwas nützlich; 4=ziemlich nützlich; 5=sehr nützlich"
+    },
+    {
+      "id": "opportunitaetskosten",
+      "label": "Opportunitätskosten",
+      "kodierleitfaden_label": "Opportunitätskosten",
+      "scale": "1=gar nicht; 2=eher nicht; 3=etwas; 4=ziemlich; 5=sehr"
+    },
+    {
+      "id": "benoetigte_anstrengung",
+      "label": "Benötigte Anstrengung",
+      "kodierleitfaden_label": "Benötigte Anstrengung",
+      "scale": "1=überhaupt keine Anstrengung; 2=eher keine Anstrengung; 3=etwas Anstrengung; 4=ziemlich viel Anstrengung; 5=zu viel Anstrengung"
+    },
+    {
+      "id": "tatsaechliche_anstrengung",
+      "label": "Tatsächliche Anstrengung",
+      "kodierleitfaden_label": "Erbrachte Anstrengung",
+      "scale": "1=gar nicht angestrengt; 2=eher nicht angestrengt; 3=etwas angestrengt; 4=ziemlich angestrengt; 5=sehr angestrengt"
+    }
+  ],
+  "aspects": [
+    {
+      "id": "durchschnitt",
+      "label": "Durchschnitt",
+      "question": "Welchen Wert auf der Skala 1 bis 5 gibt die Person als semesterweiten Durchschnitt an?",
+      "value_field": "Durchschnitt (Skala 1-5)",
+      "allowed_values": ["1", "2", "3", "4", "5", "1-2", "2-3", "3-4", "4-5", "keine Angabe"],
+      "missing_values": ["keine Angabe"]
+    },
+    {
+      "id": "trend",
+      "label": "Trend",
+      "question": "Wie beschreibt die Person die Veränderung ihres Gefühls oder Zustands über den Semesterverlauf?",
+      "value_field": "Gesamttrend mit Wortangabe (Zunahme, Abnahme, (umgekehrte) U-Shape, Complex Shape)",
+      "allowed_values": ["Increase", "Decrease", "Constant", "Nicht-linear", "Missing"],
+      "missing_values": ["Missing"]
+    },
+    {
+      "id": "kontextabhaengigkeit",
+      "label": "Kontextabhängigkeit",
+      "question": "Sind die Angaben der Person vom Kontext, der Lehrveranstaltung, dem Fach, dem Modul oder der Methode abhängig?",
+      "value_field": "Kontexteffekte (falls vorhanden)",
+      "allowed_values": ["Ja", "Nein", "keine Angabe"],
+      "missing_values": ["Nein", "keine Angabe"]
+    }
+  ]
+}

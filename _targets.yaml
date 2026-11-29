@@ -1,0 +1,11 @@
+# The main study is the default. The generated-score pipeline has a planned-size run and an
+# opt-in sample-size sensitivity run, selected by setting TAR_PROJECT.
+main:
+  script: _targets.R
+  store: _targets
+generated:
+  script: _targets_generated.R
+  store: _targets_generated
+generated_sensitivity:
+  script: _targets_generated.R
+  store: data/preregistration/generated/sensitivity/_targets

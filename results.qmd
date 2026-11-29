@@ -1,0 +1,773 @@
+---
+title: "Language models in qualitative research: How prompt design affects agreement with humans"
+# APA style (apaquarto, a fork in _extensions/), manuscript mode. Title, authors, affiliations and the contact
+# person with email.
+# Authors in reverse alphabetical order; the author note says so.
+author:
+  - name: Michael Zehetleitner
+    corresponding: true
+    email: michael.zehetleitner@ku.de
+    affiliations:
+      - id: gp
+        department: General Psychology
+        name: Catholic University of Eichstätt-Ingolstadt
+        city: Eichstätt
+        country: Germany
+  - name: Anna-Maria Mayer
+    affiliations:
+      - id: ees
+        department: Empirical Educational Sciences
+        name: Catholic University of Eichstätt-Ingolstadt
+        city: Eichstätt
+        country: Germany
+  - name: Julia Dietrich
+    affiliations:
+      - ref: ees
+author-note:
+  disclosures:
+    authorship-agreements: "The order of authors is reverse alphabetical."
+# The look of the SAGE PDF in one serif family, for every HTML render of this file.
+css: styles/sage-look.css
+format:
+  apaquarto-html:
+    documentmode: man
+    embed-resources: true
+    toc: true
+    toc-depth: 3
+    # The extension asks for svglite, which the project does not have; the report's figures are PNG.
+    knitr:
+      opts_chunk:
+        dev: png
+engine: knitr
+params:
+  tables: ""
+  label: ""
+  sensitivity: ""
+  # A folder: when set, some figures are also written there as picture files (export_figure()).
+  figures: ""
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+# Every value comes from the CSV files the pipeline writes (study_tables() in R/study_tables.R), read on each render.
+repo <- normalizePath(".", mustWork = TRUE)
+source(file.path(repo, "R", "study_targets.R"))
+source(file.path(repo, "R", "study_comparisons.R"))
+policy <- file.path(repo, "R", "collection_policy.dcf")
+# The study's tables; another folder of result tables when the pipeline of the generated scores renders it.
+folder <- if (nzchar(params$tables)) params$tables else file.path(repo, study_folder(study_data_origin(policy)))
+
+read_table <- function(name) {
+  path <- file.path(folder, paste0(name, ".csv"))
+  if (!file.exists(path)) stop("Result table missing: ", path, ". Run the pipeline (targets::tar_make()) first.")
+  utils::read.csv(path, colClasses = "character", na.strings = character(0))
+}
+tables <- lapply(setNames(nm = c("main_effects", "interactions", "best_sets", "dataset_best_set_counts",
+                                 "per_condition", "level_means", "cell_means", "simple_effects", "setting_values",
+                                 "interaction_max_contrasts")), read_table)
+num <- function(x) suppressWarnings(as.numeric(x))
+
+# The design: prompt factors and their levels, and the outcomes shown in the main text (study_main_outcomes).
+levels <- .prompt_levels(collection_words(policy, "Grouping-Levels"))
+specs <- .contrast_specs(levels)
+outcomes <- study_main_outcomes
+datasets <- names(study_sources(""))
+
+# Observed tables spell the dataset "quali-trends", comparison tables "quali_trends".
+dataset_key <- function(x) gsub("-", "_", x, fixed = TRUE)
+# Display names and order as in preregistration/preregistration.qmd.
+dataset_name <- c(quali_trends = "Quali-Trends", civic = "Civic", goemotions = "GoEmotions",
+                  persuasion = "Persuasion for Good")
+stopifnot(setequal(names(dataset_name), datasets))
+datasets <- names(dataset_name)
+
+# Main human reference: per dataset the view "main", or "A" where there is no "main" (Quali-Trends). Same rule as
+# compare_study() in R/study_comparisons.R, which does not export it.
+primary <- function(d) {
+  keep <- logical(nrow(d))
+  for (key in datasets) {
+    rows <- dataset_key(d$dataset) == key
+    view <- intersect(c("main", "A"), unique(d$view[rows]))
+    if (length(view) != 1L) stop("No single main human reference for ", key)
+    keep <- keep | (rows & d$view == view)
+  }
+  d <- d[keep, , drop = FALSE]
+  d$dataset <- dataset_key(d$dataset)
+  d
+}
+main <- function(d) d[d$outcome %in% outcomes, , drop = FALSE]
+
+origin <- unique(unlist(lapply(tables, `[[`, "data_origin")))
+if (length(origin) != 1L) stop("The result tables mix data origins: ", paste(origin, collapse = ", "))
+origin_text <- c(synthetic = "synthetic (invented data)", real = "real")[[origin]]
+# Margins marked provisional are not the study's: the generated scores compare with the margins of their plan.
+provisional <- any(tables$main_effects$margin_provisional == "TRUE")
+
+# Wording only.
+outcome_name <- c(accuracy = "answer quality", abstention = "abstention rate")
+factor_name <- c(examples = "Examples", reasoning = "Reasoning", quote = "Evidence quote",
+                 bundle = "Number of codes per prompt")
+level_word <- function(factor, level) if (factor == "bundle") level else c(`FALSE` = "without", `TRUE` = "with")[[level]]
+cap <- function(x) paste0(toupper(substring(x, 1, 1)), substring(x, 2))
+
+# Numbers: proportions with three decimals, missing values as a dash.
+fr <- function(x) ifelse(is.na(x), "—", trimws(formatC(x, format = "fg", digits = 3)))
+
+row_key <- function(d) paste(d$factor1, d$low1, d$high1, d$factor2, d$low2, d$high2)
+
+# Settings, described by their four factor levels (from the observed table).
+grid <- unique(tables$per_condition[, c("condition_id", names(levels))])
+grid <- grid[do.call(order, lapply(names(levels), function(f) match(grid[[f]], as.character(levels[[f]])))), ]
+stopifnot(nrow(grid) == prod(lengths(levels)), !anyDuplicated(grid$condition_id))
+level_text <- function(pair) {
+  parts <- strsplit(pair, "=", fixed = TRUE)[[1L]]
+  paste0(factor_name[[parts[1L]]], ": ", level_word(parts[1L], parts[2L]))
+}
+setting_label <- function(s) vapply(s, function(x) {
+  i <- match(x, grid$condition_id)
+  pairs <- if (!is.na(i)) paste0(names(levels), "=", unlist(grid[i, names(levels)])) else strsplit(x, ", ", fixed = TRUE)[[1L]]
+  paste(vapply(pairs, level_text, ""), collapse = "; ")
+}, "", USE.NAMES = FALSE)
+# Requests the provider never ran are left out of scoring and reported (preregistration): one line, only if any.
+# The generated scores (another folder of tables) have no requests and no coverage table.
+not_run <- if (nzchar(params$tables) && !file.exists(file.path(folder, "coverage.csv")))
+  data.frame(provider_not_run = character(0)) else primary(read_table("coverage"))
+not_run <- not_run[num(not_run$provider_not_run) > 0, , drop = FALSE]
+not_run_text <- if (nrow(not_run)) paste0(
+  "**Not run by the provider, left out of scoring (codes): ",
+  paste0(dataset_name[not_run$dataset], ", ", setting_label(not_run$condition_id), ": ", not_run$provider_not_run,
+         collapse = "; "), ".**") else ""
+
+kable <- function(x) knitr::kable(x, format = "pipe", row.names = FALSE, align = c("l", rep("r", ncol(x) - 1L)))
+
+outcome_margin <- function(d) {
+  m <- unique(num(d$margin[nzchar(d$margin)]))
+  if (length(m) > 1L) stop("More than one margin for one outcome.")
+  if (length(m)) m else NA
+}
+
+# The main human reference of each table the figures read, main outcomes only.
+prim <- lapply(tables[c("main_effects", "interactions", "level_means", "cell_means", "simple_effects",
+                        "setting_values", "interaction_max_contrasts")],
+              function(d) main(primary(d)))
+pick <- function(d, o, ds) d[d$outcome == o & d$dataset == ds, , drop = FALSE]
+margin_of <- function(o) outcome_margin(prim$main_effects[prim$main_effects$outcome == o, ])
+# Colours: with / without a two-level factor, and a contrast wholly above / below the margin.
+blue <- "#2a6fbb"
+orange <- "#e0702a"
+band <- "grey88"
+# One colour per dataset wherever the report tells datasets apart by colour (Okabe-Ito, readable with
+# colour-vision deficiencies).
+dataset_colour <- c(quali_trends = "#E69F00", civic = "#0072B2", goemotions = "#009E73", persuasion = "#CC79A7")
+stopifnot(setequal(names(dataset_colour), datasets))
+# And one point shape per dataset wherever the report shows datasets as points, filled with the dataset's colour:
+# square, diamond, triangle, circle (shapes of equal area).
+dataset_shape <- c(quali_trends = 22, civic = 23, goemotions = 24, persuasion = 21)
+stopifnot(setequal(names(dataset_shape), datasets))
+# Datasets side by side within a group on the x-axis, so that their intervals do not overlap.
+dodge <- function(width = 0.6) (seq_along(datasets) - (length(datasets) + 1) / 2) * width / length(datasets)
+# The legend of the datasets, colour and shape together under the heading "Dataset", in a strip of its own above
+# the panels; below it n panels side by side.
+dataset_layout <- function(n = 1L, widths = rep(1, n)) {
+  layout(rbind(1L, seq_len(n) + 1L), heights = c(lcm(1.6), 1), widths = widths)
+  par(mar = c(0, 0, 0, 0))
+  plot.new()
+  # Each entry as wide as its name and a gap, so that the entries are evenly spaced.
+  legend("center", legend = dataset_name[datasets], title = "Dataset", col = dataset_colour[datasets],
+         pch = dataset_shape[datasets], pt.bg = dataset_colour[datasets], lwd = 2, pt.lwd = 1, pt.cex = 1.1,
+         cex = 0.8, horiz = TRUE, text.width = strwidth(dataset_name[datasets], cex = 0.8) + strwidth("MMM", cex = 0.8),
+         bty = "n", xpd = NA)
+}
+values <- function(z) list(estimate = num(z$estimate), lower = num(z$lower), upper = num(z$upper))
+# Points with 95% intervals at x; small points so that narrow intervals stay visible.
+whiskers <- function(x, v, col = "black", pch = 19, cex = 0.6) {
+  segments(x, v$lower, x, v$upper, lwd = 2, col = col, lend = 1)
+  points(x, v$estimate, pch = pch, cex = cex, col = col, bg = col)
+}
+# One dataset's points with 95% intervals, in its colour and shape; a little larger, so that the shapes are told
+# apart.
+dataset_whiskers <- function(x, v, ds) whiskers(x, v, dataset_colour[[ds]], dataset_shape[[ds]], cex = 0.8)
+# A figure of its own size inside a loop that writes text: drawn in a child chunk with that size. With a caption
+# it is a main-text figure, numbered Figure 1, 2, ... in reading order, the caption below it.
+figure_chunks <- 0L
+main_figures <- 0L
+# With the parameter figures (a folder), a figure given a file name is also written there as a PNG file of the same
+# size, 300 dpi, white background (the cairo device, which records the 300 dpi in the file).
+figure_folder <- if (length(params$figures) && nzchar(params$figures)) params$figures else ""
+export_figure <- function(file, draw, width, height) {
+  if (!nzchar(figure_folder)) return(invisible())
+  dir.create(figure_folder, recursive = TRUE, showWarnings = FALSE)
+  # Afterwards back to the device that was open before, so that the report's own figures are not affected.
+  previous <- grDevices::dev.cur()
+  grDevices::png(file.path(figure_folder, file), width = width, height = height, units = "in", res = 300, bg = "white",
+                 type = "cairo")
+  on.exit({
+    grDevices::dev.off()
+    if (previous > 1L) grDevices::dev.set(previous)
+  })
+  draw()
+  invisible()
+}
+show_figure <- function(draw, width, height, caption = NULL, file = NULL) {
+  if (!is.null(file)) export_figure(file, draw, width, height)
+  figure_chunks <<- figure_chunks + 1L
+  chunk <- paste0("```{r figure-", figure_chunks, "}\n#| fig-width: ", width, "\n#| fig-height: ", height,
+                  "\ndraw()\n```")
+  cat("\n\n", knitr::knit_child(text = chunk, envir = environment(), quiet = TRUE), "\n\n", sep = "")
+  if (is.null(caption)) return(invisible())
+  main_figures <<- main_figures + 1L
+  cat("[**Figure ", main_figures, ".**]{#figure-", main_figures, "} ", caption, "\n\n", sep = "")
+}
+# Caption parts: the interval, the zero line and, where the outcome has a margin, its band.
+interval_words <- "95% credibility interval"
+band_words <- function(m, around = "zero") paste0("dashed line: ", around,
+  if (is.finite(m)) paste0("; grey band: ± the margin (", fr(m), ") around ", around))
+# Zero line and, where the outcome has a margin, the band of plus or minus the margin around it.
+margin_band <- function(m) {
+  if (is.finite(m)) rect(par("usr")[1L], -m, par("usr")[2L], m, col = band, border = NA)
+  abline(h = 0, lty = 2, col = "grey40")
+}
+blank_panel <- function(xlim, ylim, main, ylab = "") {
+  plot(NA, xlim = xlim, ylim = ylim, xaxt = "n", xlab = "", ylab = ylab, main = main, cex.main = 0.85, font.main = 1,
+       cex.axis = 0.75, cex.lab = 0.8, las = 1)
+  abline(h = axTicks(2L), col = "grey93")
+}
+ylim_of <- function(...) range(c(...), na.rm = TRUE)
+
+# One panel of factor contrasts for outcome o: the contrasts (keys, labelled on the x-axis) as groups, within each
+# group one point with 95% interval per dataset in its colour and shape, the datasets moved slightly apart; the zero
+# line and, where the outcome has a margin, its band. ylim: the y-axis range, shared with other panels of the figure;
+# by default the panel's own (contrast_range()).
+contrast_values <- function(o, keys) lapply(setNames(nm = datasets), function(ds) {
+  z <- pick(prim$main_effects, o, ds)
+  values(z[match(keys, row_key(z)), ])
+})
+contrast_range <- function(o, keys) {
+  m <- margin_of(o)
+  ylim_of(unlist(contrast_values(o, keys)), 0, if (is.finite(m)) c(-m, m))
+}
+contrast_panel <- function(o, keys, labels, main, ylab, ylim = contrast_range(o, keys)) {
+  m <- margin_of(o)
+  by_dataset <- contrast_values(o, keys)
+  k <- length(keys)
+  blank_panel(c(0.5, k + 0.5), ylim, main, ylab)
+  margin_band(m)
+  axis(1L, seq_len(k), labels, cex.axis = 0.8, tick = FALSE)
+  abline(v = seq_len(k - 1L) + 0.5, col = "grey80")
+  for (j in seq_along(datasets)) dataset_whiskers(seq_len(k) + dodge()[j], by_dataset[[datasets[j]]], datasets[j])
+}
+
+# The two-level factors: one panel per outcome side by side, both on the same y-axis (the same y
+# limits left and right); in each the factors as groups on the x-axis.
+two_level_keys <- row_key(specs$main_effects[specs$main_effects$factor1 != "bundle", ])
+two_level_figure <- function() {
+  factors <- specs$main_effects$factor1[match(two_level_keys, row_key(specs$main_effects))]
+  ylim <- range(vapply(outcomes, function(o) contrast_range(o, two_level_keys), numeric(2L)))
+  dataset_layout(length(outcomes))
+  for (o in outcomes) {
+    par(mar = c(2.4, 4.5, 2, 1), mgp = c(2.8, 0.6, 0))
+    contrast_panel(o, two_level_keys, factor_name[factors], cap(outcome_name[[o]]), "Difference: with − without", ylim)
+  }
+}
+
+# Number of codes per prompt, one row of panels per dataset in the dataset's colour and shape: left the mean at each
+# number with its 95% interval, joined by a line; right the six differences between the numbers (the larger number
+# minus the smaller), each with estimate and 95% interval, the zero line and the margin band as for the two-level
+# factors. All left panels share one y-axis, and all right panels another: from the lowest to the highest value any
+# of the four datasets shows.
+# In the left panel a ring in the dataset's colour marks the numbers of codes that are in the dataset's best set
+# (table best_sets, group "bundle").
+bundle_pairs <- specs$main_effects[specs$main_effects$factor1 == "bundle", ]
+bundle_figure <- function(o) {
+  lv <- as.character(levels$bundle)
+  m <- margin_of(o)
+  in_best_set <- function(ds) {
+    z <- main(primary(tables$best_sets))
+    z <- z[z$outcome == o & z$dataset == ds & z$family == "bundle", ]
+    z$in_winner_set[match(paste0("bundle=", lv), z$setting)] == "TRUE"
+  }
+  means <- lapply(setNames(nm = datasets), function(ds) {
+    z <- pick(prim$level_means, o, ds)
+    values(z[z$factor == "bundle", ][match(lv, z$level[z$factor == "bundle"]), ])
+  })
+  effects <- lapply(setNames(nm = datasets), function(ds) {
+    z <- pick(prim$main_effects, o, ds)
+    values(z[match(row_key(bundle_pairs), row_key(z)), ])
+  })
+  # Each dataset's values at x, joined by a line, with points and 95% intervals in its colour and shape.
+  joined <- function(x, v, ds) {
+    lines(x, v$estimate, col = dataset_colour[[ds]], lwd = 1.5)
+    dataset_whiskers(x, v, ds)
+  }
+  dataset_layout(2L, widths = c(1, 1.5))
+  par(mar = c(2.6, 4.5, 2, 1), mgp = c(2.8, 0.6, 0))
+  # Room below for the legend and above for the rings.
+  span <- ylim_of(unlist(means))
+  blank_panel(c(0.6, length(lv) + 0.4), span + c(-0.14, 0.08) * diff(span), "Mean per number of codes per prompt",
+              cap(outcome_name[[o]]))
+  axis(1L, seq_along(lv), lv, cex.axis = 0.8)
+  for (j in seq_along(datasets)) {
+    ds <- datasets[j]
+    x <- seq_along(lv) + dodge(0.3)[j]
+    v <- means[[j]]
+    best <- in_best_set(ds)
+    lines(x, v$estimate, col = dataset_colour[[ds]], lwd = 1.5)
+    whiskers(x, v, dataset_colour[[ds]], dataset_shape[[ds]], cex = 1.2)
+    points(x[best], v$estimate[best], pch = 1, cex = 3, lwd = 1.8, col = dataset_colour[[ds]])
+  }
+  legend("bottomleft", "in the best set", pch = 1, pt.cex = 1.8, pt.lwd = 1.8, col = "grey15", cex = 0.75, bty = "n")
+  k <- nrow(bundle_pairs)
+  par(mar = c(3.4, 4.5, 2, 1))
+  blank_panel(c(0.6, k + 0.4), ylim_of(unlist(effects), 0, if (is.finite(m)) c(-m, m)),
+              "Differences between numbers of codes per prompt", "Difference")
+  margin_band(m)
+  axis(1L, seq_len(k), paste0(bundle_pairs$high1, " −\n", bundle_pairs$low1), cex.axis = 0.75, padj = 0.5)
+  for (j in seq_along(datasets)) joined(seq_len(k) + dodge(0.3)[j], effects[[j]], datasets[j])
+}
+
+# Interaction of two factors, per dataset in which it is credibly relevant (relevant_datasets()): left the means of
+# their level combinations (x: levels of the second factor, one line per level of the first), right the effect of the
+# first factor at each level of the second. All left panels share one y-axis, and all right panels another.
+# shown: the datasets drawn, one row of panels each; the axis ranges come from these datasets only.
+at_each <- function(f) if (f == "bundle") "at each number of codes per prompt" else
+  paste0("without and with ", tolower(factor_name[[f]]))
+interaction_figure <- function(o, f1, f2, shown = relevant_datasets(o, c(f1, f2))) {
+  l1 <- as.character(levels[[f1]])
+  l2 <- as.character(levels[[f2]])
+  m <- margin_of(o)
+  what <- tolower(factor_name[[f1]])
+  cells_of <- function(ds) {
+    cells <- pick(prim$cell_means, o, ds)
+    cells <- cells[cells$factor1 == f1 & cells$factor2 == f2, ]
+    get <- function(a) values(cells[cells$level1 == a, ][match(l2, cells$level2[cells$level1 == a]), ])
+    lapply(setNames(nm = l1), get)
+  }
+  within_of <- function(ds) {
+    within <- pick(prim$simple_effects, o, ds)
+    within <- within[within$factor1 == f1 & within$factor2 == f2, ]
+    values(within[match(l2, within$level2), ])
+  }
+  span <- ylim_of(unlist(lapply(shown, cells_of)))
+  left <- span + c(0, 0.3 * diff(span))
+  right <- ylim_of(unlist(lapply(shown, within_of)), 0, if (is.finite(m)) c(-m, m))
+  layout(matrix(seq_len(2L * length(shown)), ncol = 2L, byrow = TRUE))
+  # The text size R gives a layout of three or more rows, also with fewer rows, so that all these figures look alike.
+  par(cex = 0.66)
+  for (ds in shown) {
+    lines_by <- cells_of(ds)
+    par(mar = c(2.6, 4, 2, 1), mgp = c(2.6, 0.6, 0))
+    blank_panel(c(0.6, length(l2) + 0.4), left,
+                paste0(dataset_name[[ds]], ": means, ", factor_name[[f1]], " × ", tolower(factor_name[[f2]])),
+                cap(outcome_name[[o]]))
+    axis(1L, seq_along(l2), vapply(l2, function(l) if (f2 == "bundle") l else paste(level_word(f2, l),
+         tolower(factor_name[[f2]])), ""), cex.axis = 0.75)
+    colours <- setNames(c(orange, blue), l1)
+    for (k in seq_along(l1)) {
+      x <- seq_along(l2) + c(-0.05, 0.05)[k]
+      lines(x, lines_by[[k]]$estimate, col = colours[[k]], lwd = 1.5)
+      whiskers(x, lines_by[[k]], colours[[k]])
+    }
+    legend("top", paste(vapply(rev(l1), function(l) level_word(f1, l), ""), what), col = rev(colours),
+           lwd = 1.5, pch = 19, pt.cex = 0.6, cex = 0.75, horiz = TRUE, bty = "n")
+    v <- within_of(ds)
+    par(mar = c(2.6, 4, 2, 1))
+    blank_panel(c(0.6, length(l2) + 0.4), right,
+                paste0(dataset_name[[ds]], ": effect of ", what, " ", at_each(f2)),
+                paste0(factor_name[[f1]], ": with − without"))
+    margin_band(m)
+    axis(1L, seq_along(l2), vapply(l2, function(l) if (f2 == "bundle") l else paste(level_word(f2, l),
+         tolower(factor_name[[f2]])), ""), cex.axis = 0.75)
+    whiskers(seq_along(l2), v)
+  }
+}
+
+# The pairs of factors, and the interaction contrast of a pair in one dataset (preregistration, RQ2): for two
+# two-level factors the signed interaction contrast (table interactions), for a two-level factor with the number of
+# codes per prompt the maximum absolute pairwise interaction contrast (table interaction_max_contrasts). One row
+# with estimate, interval and the label the pipeline gave it.
+factor_pairs <- combn(names(levels), 2L, simplify = FALSE)
+pair_label <- function(p) paste0(factor_name[[p[1L]]], " × ", tolower(factor_name[[p[2L]]]))
+pair_row <- function(o, ds, p) {
+  z <- pick(if (all(lengths(levels[p]) == 2L)) prim$interactions else prim$interaction_max_contrasts, o, ds)
+  z <- z[z$factor1 == p[1L] & z$factor2 == p[2L], , drop = FALSE]
+  if (nrow(z) != 1L) stop("Interaction contrast: expected one row for ", ds, ", ", o, ", ", paste(p, collapse = " x "))
+  z
+}
+# A label as one of three kinds: credibly relevant, practically equivalent, or inconclusive (the size is open).
+label_kind <- function(label) ifelse(startsWith(label, "credibly relevant"), "relevant",
+  ifelse(grepl("practically equivalent", label, fixed = TRUE), "equivalent", "other"))
+# The datasets in which the interaction of a pair is credibly relevant. A pair has an interaction figure where there
+# is at least one, and the figure shows these datasets only.
+relevant_datasets <- function(o, p) Filter(function(ds) label_kind(pair_row(o, ds, p)$label) == "relevant", datasets)
+has_interaction <- function(o, p) length(relevant_datasets(o, p)) > 0L
+# Figure captions: what is shown, the axes, and what points, lines, intervals and bands mean.
+# Datasets as points: colour and shape, from the legend.
+dataset_words <- "colour and shape: the dataset (legend), the datasets moved slightly apart"
+two_level_caption <- function() {
+  margins <- vapply(outcomes, margin_of, 1)
+  has <- is.finite(margins)
+  paste0("Contrasts of examples, reasoning and evidence quote for ", paste(outcome_name[outcomes], collapse =
+    " (left panel) and "), " (right panel), both panels on the same y-axis. x-axis: the factor; y-axis: difference ",
+    "of the outcome with minus without the factor. Point: estimate, vertical line: ", interval_words, "; ",
+    dataset_words, " within each factor; dashed line: zero", if (any(has)) paste0("; grey band: ± the margin around ",
+    "zero (", paste(outcome_name[outcomes][has], fr(margins[has]), collapse = ", "), ")"), ".")
+}
+bundle_caption <- function(o) paste0(cap(outcome_name[[o]]), " per number of codes per prompt, the four datasets in ",
+  "one figure. Left: mean at each number of codes (x-axis) with its ", interval_words, "; a ring marks the numbers ",
+  "of codes in the dataset's best set, the smallest set that contains the best number with a probability of ",
+  formals(.best_selection)$probability, ". Right: difference between ",
+  "two numbers of codes (x-axis, the larger number minus the smaller); point: estimate, vertical line: ",
+  interval_words, "; ", band_words(margin_of(o)), ". In both panels each dataset's values are joined by a line; ",
+  dataset_words, ".")
+interaction_caption <- function(o, f1, f2) paste0(pair_label(c(f1, f2)), " for ", outcome_name[[o]], ", one row of ",
+  "panels per dataset in which the interaction is credibly relevant. Left: mean for each combination of levels; x-axis: ", if (f2 == "bundle")
+  "number of codes per prompt" else tolower(factor_name[[f2]]), ", one line per level of ", tolower(factor_name[[f1]]),
+  " (blue with, orange without); vertical lines: ", interval_words, "s. Right: effect of ", tolower(factor_name[[f1]]),
+  " (with minus without) at each level on the x-axis, with its ", interval_words, "; ", band_words(margin_of(o)),
+  ". All left panels share one y-axis, all right panels another.")
+best_settings_caption <- function(o) paste0(
+  "Prompt settings in the best set of each dataset for ", outcome_name[[o]], ": per dataset the settings in its best ",
+  "set, the smallest set that contains the best setting with a probability of ", formals(.best_selection)$probability,
+  ", from best to worst estimate. Top: estimate (point) and ", interval_words, " (vertical line). Bottom: the levels ",
+  "of the four factors of each setting (filled dot: with, open dot: without; letter: number of codes per prompt).")
+
+# The letters of the number of codes per prompt under the best-set figures.
+initials <- setNames(toupper(substr(levels$bundle, 1L, 1L)), levels$bundle)
+stopifnot(!anyDuplicated(initials))
+# The best sets of all datasets side by side: per dataset the settings in its best set (table best_sets,
+# group "all four factors"), from best to worst estimate, with 95% intervals; below, the levels of the four factors
+# of each setting. One slot per setting and an empty slot between two datasets.
+best_settings_figure <- function(o) {
+  parts <- lapply(setNames(nm = datasets), function(ds) {
+    z <- pick(prim$setting_values, o, ds)
+    sets <- rankings[rankings$outcome == o & rankings$dataset == ds & rankings$family == "all four factors", ]
+    z <- z[sets$in_winner_set[match(z$condition_id, sets$setting)] == "TRUE", , drop = FALSE]
+    z[order(if (o == "abstention") num(z$estimate) else -num(z$estimate)), , drop = FALSE]
+  })
+  z <- do.call(rbind, parts)
+  size <- vapply(parts, nrow, 1L)
+  x <- seq_len(nrow(z)) + rep(seq_along(size) - 1L, size)
+  group <- split(x, rep(seq_along(size), size))
+  v <- values(z)
+  xlim <- c(0.5, max(x) + 0.5)
+  layout(matrix(1:2, 2L), heights = c(3, 1.6))
+  par(mar = c(0.5, 8.5, 2.2, 3), mgp = c(2.6, 0.6, 0), xaxs = "i")
+  blank_panel(xlim, ylim_of(v$lower, v$upper), "", cap(outcome_name[[o]]))
+  abline(v = head(vapply(group, max, 1), -1L) + 1, col = "grey75")
+  whiskers(x, v, cex = 0.9)
+  mtext(dataset_name[datasets], side = 3L, line = 0.5, at = vapply(group, mean, 1), cex = 0.75)
+  par(mar = c(3, 8.5, 0, 3))
+  plot.new()
+  plot.window(xlim = xlim, ylim = c(0.5, 4.5), xaxs = "i", yaxs = "i")
+  rows <- c(examples = 4, reasoning = 3, quote = 2, bundle = 1)
+  rect(xlim[1L], rows[c(1L, 3L)] - 0.5, xlim[2L], rows[c(1L, 3L)] + 0.5, col = "grey96", border = NA)
+  text(xlim[1L] - 0.015 * diff(xlim), rows, factor_name[names(rows)], adj = c(1, 0.5), cex = 0.7, xpd = NA)
+  for (f in c("examples", "reasoning", "quote"))
+    points(x, rep(rows[[f]], length(x)), pch = ifelse(z[[f]] == "TRUE", 19, 1), cex = 0.8)
+  text(x, rows[["bundle"]], initials[z$bundle], cex = 0.7)
+  mtext(paste0("Filled dot: with, open dot: without. Number of codes per prompt: ",
+               paste(initials, names(initials), collapse = ", "), "."), side = 1L, line = 0.9, cex = 0.62, col = "grey30")
+}
+rankings <- main(primary(tables$best_sets))
+
+# The better direction of an outcome: higher for every outcome but abstention, lower for abstention, as
+# compare_study() (R/study_comparisons.R) ranks them; the code has no setting for it.
+higher_is_better <- function(o) o != "abstention"
+# The ranked levels of the number of codes per prompt (group "bundle"; setting "bundle=level").
+bundle_rank_rows <- function(o, ds) {
+  z <- rankings[rankings$family == "bundle" & rankings$outcome == o & rankings$dataset == ds, ]
+  z$level <- sub("^bundle=", "", z$setting)
+  if (nrow(z) != length(levels$bundle) || !setequal(z$level, levels$bundle) ||
+      !all(z$in_winner_set %in% c("TRUE", "FALSE")))
+    stop("Ranking of the number of codes per prompt: not every number ranked for ", ds, ", ", o)
+  z
+}
+# The probability of being best of each number of codes per prompt: one panel per dataset (columns) and outcome
+# (rows), the numbers on the x-axis in fixed order, the probability on the y-axis from 0 to 1; a mark at the
+# probability with the value beside it, no line (the probability has no interval); mark colour and shape by whether
+# the number is in the best set (the winner set), the colours as figure_class in preregistration/figure_palette.R.
+bundle_word_colour <- c(`best set` = "#0072B2", `not in the best set` = "#888780")
+bundle_word_pch <- c(`best set` = 21, `not in the best set` = 22)
+bundle_word <- function(z) unname(ifelse(z$in_winner_set == "TRUE", "best set", "not in the best set"))
+bundle_pbest_figure <- function() {
+  lv <- as.character(levels$bundle)
+  rows <- lapply(setNames(nm = outcomes), function(o) lapply(setNames(nm = datasets), function(ds) {
+    z <- bundle_rank_rows(o, ds)
+    z[match(lv, z$level), ]
+  }))
+  shown <- intersect(names(bundle_word_colour), unlist(lapply(rows, lapply, bundle_word)))
+  layout(rbind(1L, matrix(seq_len(length(outcomes) * (length(datasets) + 1L)) + 1L, length(outcomes), byrow = TRUE)),
+         widths = c(lcm(1.1), rep(1, length(datasets))), heights = c(lcm(1.4), rep(1, length(outcomes))))
+  par(mar = c(0, 0, 0, 0))
+  plot.new()
+  legend("center", legend = shown, title = "Number of codes per prompt", pch = bundle_word_pch[shown],
+         pt.bg = bundle_word_colour[shown], col = bundle_word_colour[shown], pt.cex = 1.3, cex = 0.85, horiz = TRUE,
+         bty = "n", xpd = NA)
+  for (o in outcomes) {
+    par(mar = c(0, 0, 0, 0))
+    plot.new()
+    text(0.5, 0.5, cap(outcome_name[[o]]), srt = 90, font = 2, cex = 0.9)
+    for (ds in datasets) {
+      z <- rows[[o]][[ds]]
+      w <- bundle_word(z)
+      p <- num(z$p_best)
+      x <- seq_along(lv)
+      par(mar = c(2.6, 3.6, 1.8, 1), mgp = c(2.2, 0.5, 0))
+      plot(NA, xlim = c(0.5, length(lv) + 0.5), ylim = c(0, 1), xaxt = "n", yaxt = "n", xlab = "",
+           ylab = "Probability of being best", main = dataset_name[[ds]], cex.main = 0.85, font.main = 1,
+           cex.lab = 0.75, bty = "n")
+      abline(h = seq(0, 1, 0.2), col = "grey93")
+      axis(2L, seq(0, 1, 0.2), las = 1, cex.axis = 0.7)
+      axis(1L, x, lv, tick = FALSE, cex.axis = 0.75)
+      points(x, p, pch = bundle_word_pch[w], bg = bundle_word_colour[w], col = bundle_word_colour[w], cex = 1.4)
+      text(x, p, sprintf("%.2f", p), pos = 4, offset = 0.6, cex = 0.7, xpd = NA)
+    }
+  }
+}
+bundle_pbest_caption <- function() paste0("Probability of being best of each number of codes per prompt: one row of ",
+  "panels per outcome (label on the left), one panel per dataset, the numbers in the same order in every panel. ",
+  "x-axis: number of codes per prompt; y-axis: probability of being best, the share of bootstrap draws in which ",
+  "the number has the best value (", paste0(ifelse(higher_is_better(outcomes), "the highest ", "the lowest "),
+  outcome_name[outcomes], collapse = ", "), "); mark at the probability, the value beside it. Colour and mark ",
+  "shape: whether the number is in the best set, the smallest set of numbers that contains the best with 95% ",
+  "probability (blue circle: best set; grey square: not in the best set).")
+```
+
+```{r}
+#| results: asis
+# The report of the generated scores with planted effects, the only results whose margins are provisional
+# (R/planted_scores.R), opens with what its data are and what it is for. Every other run names
+# its data origin in one line. The study's ROPE is read from the setting the pipeline uses (_targets.R).
+if (provisional) {
+  plan_file <- local({ source(file.path(repo, "R", "planted_scores.R"), local = TRUE); planted_plan_file })
+  m <- vapply(outcomes, margin_of, 1)
+  margin_words <- if (length(unique(m)) == 1L) paste0("±", fr(100 * m[[1L]]), " percentage points") else
+    paste0(paste0(outcome_name[outcomes], " ±", fr(100 * m), collapse = ", "), " percentage points")
+  cat("# About this report\n\n",
+      "The results in this report are computed from synthetic data with planted effects, not from the study's ",
+      "data: for every dataset, unit and prompt setting, scores were generated with effects of known size built ",
+      "in (plan: `", plan_file, "`). The report has two goals: to demonstrate that the analysis pipeline ",
+      "produces renderable and interpretable results, and that it recovers the planted effects. The margins of ",
+      margin_words, " around zero are set for this run and are not the study's ROPE of ±",
+      collection_integer(policy, "Comparison-Delta-Percentage-Points"), " percentage points.\n\n", sep = "")
+} else cat("**Data origin: ", origin_text, ".**\n\n",
+           if (nzchar(params$label)) paste0("**", params$label, ".**\n\n"), sep = "")
+```
+
+`r not_run_text`
+
+# RQ1 — Main Effects
+
+Which of the four prompt factors affect the model’s answer quality or its abstention rate?
+
+```{r}
+#| results: asis
+# The answer per prompt factor, dataset and outcome (preregistration, RQ1) is read from the figures below.
+cat("For each prompt factor and dataset, the answer follows from the differences between the factor's levels shown ",
+    "below: credibly relevant if at least one difference is credibly relevant, practically equivalent if every ",
+    "difference is practically equivalent, and inconclusive otherwise.\n\n", sep = "")
+```
+
+## Examples, reasoning and evidence quote
+
+```{r}
+#| results: asis
+cat("Contrasts of examples, reasoning and evidence quote for ", paste(outcome_name[outcomes], collapse = " (left) and "),
+    " (right): estimate and 95% interval per dataset",
+    if (any(is.finite(vapply(outcomes, margin_of, 1)))) ", with the margin shaded around zero", ".\n\n", sep = "")
+show_figure(two_level_figure, 10, 4.4, two_level_caption(), file = "example-rq1-main-effects.png")
+```
+
+## Number of codes per prompt
+
+```{r}
+#| results: asis
+bundle_keys <- row_key(specs$main_effects[specs$main_effects$factor1 == "bundle", ])
+for (o in outcomes) {
+  m <- margin_of(o)
+  cat("\n\n### ", cap(outcome_name[[o]]), "\n\n", sep = "")
+  cat(cap(outcome_name[[o]]), " per number of codes per prompt, the four datasets together: left the mean of each ",
+      "number with its 95% interval, right the six differences between them with estimate and 95% interval",
+      if (is.finite(m)) ", with the margin shaded around zero", ".\n\n", sep = "")
+  show_figure(function() bundle_figure(o), 11, 4.8, bundle_caption(o))
+}
+# The same best sets as the rings in the two figures above, as probabilities.
+cat("\n\n### Probability of being best\n\n")
+cat("Probability of being best of each number of codes per prompt per dataset and outcome, and whether the number ",
+    "is in the best set: the smallest set of numbers that contains the best with 95% probability.\n\n", sep = "")
+show_figure(bundle_pbest_figure, 11, 4.8, bundle_pbest_caption())
+```
+
+# RQ2 — Interactions
+
+Which pairs of prompt factors interact in their effects on the model’s answer quality or its abstention rate?
+
+```{r}
+#| results: asis
+# The interaction contrasts of the preregistration (RQ2): for two two-level factors the signed interaction contrast
+# (table interactions), for a two-level factor with the number of codes per prompt the maximum absolute pairwise
+# interaction contrast (table interaction_max_contrasts).
+two_level <- names(levels)[lengths(levels) == 2L]
+signed_pairs <- Filter(function(p) all(p %in% two_level), factor_pairs)
+largest_pairs <- Filter(function(p) sum(p %in% two_level) == 1L, factor_pairs)
+```
+
+```{r}
+#| results: asis
+# The interaction contrasts of all six pairs of factors as points with intervals.
+all_pairs <- c(signed_pairs, largest_pairs)
+short_pair <- function(p) paste0(factor_name[[p[1L]]], " × ",
+                                 if (p[2L] == "bundle") "number of codes" else tolower(factor_name[[p[2L]]]))
+pair_values <- function(o, ds) do.call(rbind, lapply(all_pairs, function(p) {
+  z <- pair_row(o, ds, p)
+  data.frame(estimate = num(z$estimate), lower = num(z$lower), upper = num(z$upper), kind = label_kind(z$label))
+}))
+# Points with intervals: one row per pair, within it one point with its 95% interval per dataset, one panel per
+# outcome on the same x-axis; the margin as a band around zero.
+pair_forest <- function() {
+  n <- length(all_pairs)
+  y <- rev(seq_len(n))
+  vals <- lapply(setNames(nm = outcomes), function(o) lapply(setNames(nm = datasets), function(ds) pair_values(o, ds)))
+  margins <- vapply(outcomes, margin_of, 1)
+  xlim <- ylim_of(unlist(lapply(vals, function(a) lapply(a, function(v) c(v$lower, v$upper)))), 0,
+                  if (any(is.finite(margins))) c(-1, 1) * max(margins[is.finite(margins)]))
+  dataset_layout(length(outcomes), widths = c(1.75, rep(1, length(outcomes) - 1L)))
+  for (k in seq_along(outcomes)) {
+    o <- outcomes[k]
+    m <- margin_of(o)
+    par(mar = c(3.2, if (k == 1L) 15 else 1, 2, 1), mgp = c(2, 0.6, 0))
+    plot(NA, xlim = xlim, ylim = c(0.5, n + 0.5), yaxt = "n", ylab = "", xlab = "Interaction contrast",
+         main = cap(outcome_name[[o]]), cex.main = 0.85, font.main = 1, cex.axis = 0.75, cex.lab = 0.8)
+    if (is.finite(m)) rect(-m, par("usr")[3L], m, par("usr")[4L], col = band, border = NA)
+    abline(v = 0, lty = 2, col = "grey40")
+    abline(h = seq_len(n - 1L) + 0.5, col = "grey85")
+    abline(h = n - length(signed_pairs) + 0.5, col = "grey45")
+    box()
+    if (k == 1L) axis(2L, y, vapply(all_pairs, short_pair, ""), las = 1, tick = FALSE, cex.axis = 0.8)
+    for (j in seq_along(datasets)) {
+      v <- vals[[o]][[datasets[j]]]
+      at <- y - dodge()[j]
+      segments(v$lower, at, v$upper, at, lwd = 2, col = dataset_colour[[datasets[j]]], lend = 1)
+      points(v$estimate, at, pch = dataset_shape[[datasets[j]]], cex = 0.8, col = dataset_colour[[datasets[j]]],
+             bg = dataset_colour[[datasets[j]]])
+    }
+  }
+}
+rows_words <- paste0("First three rows: signed interaction contrast of two factors with two levels each (difference of ",
+                     "differences); last three rows: maximum absolute pairwise interaction contrast with the number of ",
+                     "codes per prompt (largest effect minus smallest; it cannot be negative)")
+show_figure(pair_forest, 10, 4.6, paste0(
+  "Interaction contrasts with their ", interval_words, "s for ",
+  paste0(outcome_name[outcomes], c(" (left panel)", " (right panel)"), collapse = " and "),
+  ", both panels on the same x-axis: one row per pair of factors, within it one point per dataset. ", rows_words,
+  "; ", band_words(margin_of(outcomes[[1L]])), "."))
+```
+
+## Interaction figures
+
+The interaction figures are presented for credibly relevant interactions.
+
+```{r}
+#| results: asis
+# One figure per pair of factors whose interaction is credibly relevant in at least one dataset (has_interaction());
+# the other pairs have no figure.
+# Two of them are also written as picture files (export_figure()): examples × number of codes per prompt for answer
+# quality as shown here, and reasoning × evidence quote for answer quality with the first dataset of its figure only.
+example_pairs <- list(`example-rq2-interaction-codes.png` = c("examples", "bundle"),
+                      `example-rq2-interaction-two-level.png` = c("reasoning", "quote"))
+if (nzchar(figure_folder)) for (file in names(example_pairs)) if (!has_interaction("accuracy", example_pairs[[file]]))
+  stop("Picture ", file, ": the interaction ", pair_label(example_pairs[[file]]), " is not credibly relevant for ",
+       "answer quality in any dataset, so the report has no figure of it.")
+for (o in outcomes) {
+  m <- margin_of(o)
+  cat("\n\n### ", cap(outcome_name[[o]]), "\n\n", sep = "")
+  shown <- Filter(function(p) has_interaction(o, p), factor_pairs)
+  if (!length(shown)) cat("For ", outcome_name[[o]], ", no pair of factors has a credibly relevant interaction in any dataset.\n\n",
+                          sep = "")
+  for (p in shown) {
+    f1 <- p[1L]; f2 <- p[2L]
+    sentence <- paste0(cap(outcome_name[[o]]), " in ", paste(dataset_name[relevant_datasets(o, p)], collapse = ", "),
+                       ", where the interaction is credibly relevant: left the means with and without ", tolower(factor_name[[f1]]),
+                       " ", at_each(f2), " with 95% intervals, right the difference between them",
+                       if (is.finite(m)) ", with the margin shaded around zero", ".")
+    draw <- local({ o <- o; f1 <- f1; f2 <- f2; function() interaction_figure(o, f1, f2) })
+    cat("\n\n#### ", pair_label(p), "\n\n", sentence, "\n\n", sep = "")
+    example <- if (o == "accuracy") names(Filter(function(e) identical(e, p), example_pairs)) else character(0)
+    show_figure(draw, 10, 0.3 + 2.5 * length(relevant_datasets(o, p)), interaction_caption(o, f1, f2),
+                file = if ("example-rq2-interaction-codes.png" %in% example) "example-rq2-interaction-codes.png")
+    if ("example-rq2-interaction-two-level.png" %in% example)
+      export_figure("example-rq2-interaction-two-level.png",
+                    local({ o <- o; f1 <- f1; f2 <- f2; function() interaction_figure(o, f1, f2,
+                      relevant_datasets(o, c(f1, f2))[1L]) }), 10, 0.3 + 2.5)
+  }
+}
+```
+
+# RQ3 — Best Levels and Combinations of Levels
+
+Which level of the number of codes per prompt, and which combination of levels of all four prompt factors, may yield the highest answer quality or the lowest abstention rate?
+
+## Prompt settings in the best set
+
+```{r}
+#| results: asis
+# Per outcome one figure with the best sets of all datasets.
+for (o in outcomes) {
+  cat("\n\n### ", cap(outcome_name[[o]]), "\n\n", sep = "")
+  cat("The prompt settings in the best set of each dataset for ", outcome_name[[o]], ": estimate and 95% interval, and ",
+      "below them the levels of the four factors.\n\n", sep = "")
+  show_figure(local({ o <- o; function() best_settings_figure(o) }), 8, 4.6, best_settings_caption(o),
+              file = if (o == "abstention") "example-rq3-best-sets.png")
+}
+```
+
+# RQ4 — Comparison Across Datasets
+
+How consistent are the findings on main effects, interactions, and best levels or combinations of levels across datasets?
+
+```{r}
+#| results: asis
+# Comparison across datasets (preregistration, RQ4): the counts of the best sets, from the pipeline's table
+# dataset_best_set_counts.
+many <- setdiff(names(levels), two_level)
+for (o in outcomes) {
+  z <- tables$dataset_best_set_counts[tables$dataset_best_set_counts$outcome == o, ]
+  codes <- z[z$family == many, ]
+  codes <- codes[match(paste0(many, "=", levels[[many]]), codes$setting), ]
+  combinations <- z[z$family == "all four factors" & num(z$datasets) > 0, ]
+  combinations <- combinations[order(-num(combinations$datasets)), ]
+  cat("\n\n## ", cap(outcome_name[[o]]), "\n\n", sep = "")
+  cat("Best sets for ", outcome_name[[o]], ": in how many of the ", codes$of[1L], " datasets the best set holds a level ",
+      "or a combination of levels.\n\n", sep = "")
+  cat("- ", factor_name[[many]], ": ", paste0(levels[[many]], " in ", codes$datasets, collapse = ", "), ".\n", sep = "")
+  cat(paste0("- ", setting_label(combinations$setting), ": in ", combinations$datasets, ".\n"), "\n", sep = "")
+}
+```
+
+```{r}
+#| results: asis
+if (nzchar(params$sensitivity)) {
+  recovery <- utils::read.csv(params$sensitivity)
+  d <- recovery[recovery$method == "observed", ]
+  d <- d[order(d$percent), ]
+  cells <- rbind(
+    "Beyond-ROPE effects recovered in the correct direction" = paste(d$recovered, "/", d$planted_beyond),
+    "False alarms among within-ROPE effects" = paste(d$false_alarms, "/", d$planted_within),
+    "Within-ROPE effects correctly classified" = paste(d$correct_within, "/", d$planted_within),
+    "Undecided" = as.character(d$undecided)
+  )
+  if (any(d$wrong_direction > 0L)) cells <- rbind(cells, "Beyond-ROPE effects reported in the opposite direction" = d$wrong_direction)
+  if (any(d$missed_as_within > 0L)) cells <- rbind(cells, "Beyond-ROPE effects classified as within" = d$missed_as_within)
+  table <- data.frame(Classification = rownames(cells), cells, check.names = FALSE)
+  names(table)[-1L] <- ifelse(d$percent == 100, "Planned N", paste0(d$percent, "%"))
+  cat("\n\n# Sensitivity Analysis\n\n")
+  cat("Counts cover dataset-specific main effects and two-factor interactions for answer quality and abstention. ",
+      "Classification uses the entire 95% interval. A false alarm is a beyond-ROPE classification for a within-ROPE planted effect.\n\n",
+      sep = "")
+  cat(paste(kable(table), collapse = "\n"), "\n\n")
+}
+```

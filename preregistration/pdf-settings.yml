@@ -1,0 +1,60 @@
+# Settings added to the preregistration's header when it is rendered as PDF (render_preregistration()).
+papersize: a4
+# The title block lists each author with affiliation and ORCID, read from the header of preregistration.qmd.
+template-partials:
+  - pdf-partials/title.tex
+# Quarto's own document class and its options; with a partial of its own, Quarto would fall back to "article".
+documentclass: scrartcl
+classoption:
+  - DIV=11
+  - numbers=noendperiod
+# Page margins of 2.5 cm on all sides; the page number stands in the footer, about 1.2 cm above the lower edge.
+geometry:
+  - left=2.5cm
+  - right=2.5cm
+  - top=2.5cm
+  - bottom=2.5cm
+  - footskip=1.3cm
+# A figure stays where the text has it.
+fig-pos: H
+# LaTeX lines, inserted into the PDF's header as they stand.
+header-includes:
+  - |
+    \usepackage{etoolbox}
+    \usepackage{fvextra}
+    % Prompt texts: long lines wrap at the width of the page, and an arrow marks a line that goes on. The grey
+    % background is drawn line by line (in place of Quarto's framed box), so that a prompt text stays on one page
+    % together with the line that introduces it.
+    \renewenvironment{Shaded}{}{}
+    \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,samepage,bgcolor=shadecolor,commandchars=\\\{\}}
+    \BeforeBeginEnvironment{Shaded}{\par\nopagebreak}
+    \makeatletter
+    \AtBeginEnvironment{Shaded}{\@beginparpenalty\@M}
+    \makeatother
+    % A table is split over two pages only when it is longer than one page: a page break between two rows is
+    % allowed but costly, so a table that does not fit on the rest of the page starts on the next one. A longer
+    % table runs over pages with its header repeated. Pages end where their text ends (ragged bottom), so that a
+    % page is not stretched to make room for a split.
+    \raggedbottom
+    \makeatletter
+    \patchcmd{\LT@tabularcr}{{\LT@t@bularcr}}{{\def\crcr{\LT@crcr\noalign{\penalty9999}}\let\cr\crcr\LT@t@bularcr}}{}{\PackageWarning{pdf-settings}{The rows of long tables could not be patched}}
+    % Headings of the two lowest levels stay on the page of the text that follows them (Quarto sets them as a line
+    % of their own, which a page break could follow).
+    \renewcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}\par\nopagebreak}
+    \renewcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}\par\nopagebreak}
+    \renewcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}\par\nopagebreak}
+    \renewcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}\par\nopagebreak}
+    \makeatother
+    % A figure stays where the text has it (fig-pos: H above). So that a tall figure fits on a page together with
+    % its caption and the paragraph before it, an image is at most 0.68 of the text height; otherwise as in
+    % pandoc's own \pandocbounded.
+    \makeatletter
+    \renewcommand*\pandocbounded[1]{%
+      \sbox\pandoc@box{#1}%
+      \Gscale@div\@tempa{0.68\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+      \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+      \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+      \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+      \else\usebox{\pandoc@box}%
+      \fi}
+    \makeatother

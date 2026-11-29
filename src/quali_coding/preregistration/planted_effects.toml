@@ -1,0 +1,309 @@
+# Planted effects of the generated data set: the effects we build in ourselves, so that every
+# table of the results report has a known right answer.
+#
+# R/planted_scores.R reads it in the pipeline of the generated data set
+# (_targets_generated.R). The generator writes, for each dataset, each of the 32 prompt settings and
+# each unit (interview, participant, dialogue, discussion thread), two numbers between 0 and 1:
+# answer quality and abstention rate. There are no texts, prompts, model answers, human codes or
+# scoring. The scores enter the study's analysis at the bootstrap: the units get the study's random
+# weights, and the weighted mean per setting goes into the same comparisons and the same report.
+#
+# Principles:
+#   1. Some factors have an effect, others none. "None" is not exactly 0: each such contrast gets a
+#      small shift of at most one-third of the margin (see "Small shifts" below).
+#   2. Effect sizes differ: one lies inside the margin (0.5), the others outside at different
+#      distances (2, 3, 4). Nothing sits on the margin itself.
+#   3. Interactions: the same in three datasets, a different one in the fourth.
+#   4. Shape of an interaction across the four numbers of codes: two levels the same, one less by
+#      an amount inside the margin, one clearly less. The number-of-codes factor has the same shape.
+#   5. Abstention against answer quality, factor by factor: some follow (where answer quality is
+#      better, abstention is lower), some do not change, some go the opposite way, and one factor
+#      moves abstention alone.
+#
+# Unit: every number is a multiple of the outcome's margin below.
+#   answer quality:  distance to the best level; 0 is a best level, negative is worse.
+#   abstention:      distance to the level with the lowest abstention; 0 is lowest, positive is
+#                    more abstention (worse).
+# The numbers of a factor are level means, averaged over the other factors.
+#
+# How a planted mean of a prompt setting arises (in proportion units; the expected score of a unit
+# in that setting):
+#   base + margin x ( the four factor numbers of its levels
+#                     + the interaction part (centred, see below)
+#                     + the small shifts for otherwise zero contrasts
+#                     + the balanced best-setting bonus (see best_setting_bonus) )
+# base: the planted mean of a setting whose four factor numbers are all 0, before the
+# interaction part and the bonus. Chosen so that every planted mean stays well inside the possible
+# range: answer quality between 0.18 and 0.80, abstention between 0.04 and 0.29.
+#
+# best_setting_bonus: the intended best settings as explicit entries. The named setting gets the
+# whole bonus (in multiples of the margin). Balancing amounts go to settings with the same number of
+# codes and to settings with the number of codes `balanced_at`, so that no level mean of a factor and
+# no mean of a pair of factors changes (.bonus_pattern in R/planted_scores.R says how). The bonus is the
+# least that gives the intended pattern, which is stated as a comment above each entry.
+#
+# Names as in the study code: datasets quali_trends, civic, goemotions, persuasion; factors
+# examples, reasoning, quote (each with / without) and bundle = number of codes per prompt
+# (single, quarters, halves, all).
+
+# Small shifts are stored in units of 1/18 of the outcome margin.
+near_zero_divisor = 18
+
+[margins]
+# For the generated data set only. The same for both outcomes, ±.04, so that the generated data can
+# show positive but practically equivalent cases. The planted effects are in margin units, so
+# they scale with it.
+accuracy = 0.04      # answer quality corrected for guessing
+abstention = 0.04
+
+[units]
+# Number of units per dataset, as planned for the study: the study's own selection on the
+# original data (preregistration/selection_counts.csv; for GoEmotions the number of discussion
+# threads of the 2434 selected comments, from the audit of the same selection).
+quali_trends = 34    # interviews
+civic = 135          # participants
+goemotions = 2385    # discussion threads
+persuasion = 293     # dialogues
+
+[sensitivity]
+# Percent of the planned coded-text counts in preregistration/selection_counts.csv.
+# The analysis varies bootstrap units in proportion to the coded texts.
+percent_of_texts = [25, 50, 100, 150, 200]
+
+[scatter]
+# How units scatter around the planted mean. The score of a unit in a setting is
+# drawn from a Beta distribution whose mean is the planted mean, so every score lies in [0, 1] and
+# the expected score is exactly the planted mean. `spread` is the standard deviation of the unit
+# scores in a setting whose planted mean is 0.5; near 0 or 1 it is smaller (the Beta shape).
+# `unit_share` is the share of a unit's scatter that is the same in all 32 settings (the unit is
+# easier or harder under every prompt); the rest is specific to the setting. It is the correlation
+# of the normal scores behind two settings of one unit (a Gaussian copula). The two outcomes
+# scatter independently of each other.
+seed = 20261121      # its own seed for the scores; the bootstrap keeps the study's seed
+unit_share = 0.7
+
+[scatter.spread]
+# One spread per dataset and outcome, with GoEmotions scattering more. Quali-Trends, Civic and
+# Persuasion for Good share the same values: their units (interview, participant, dialogue) hold many coded texts each, so a unit's
+# score is an average over many judgments.
+#
+# GoEmotions: a unit is a discussion thread, and a thread holds about one
+# comment (2434 selected comments in 2385 threads). A comment gets 28 yes/no judgments (27
+# emotions and neutral), exactly one of them a Yes.
+#   answer quality: corrected accuracy weighs the Yes side (here a single judgment) as much as all
+#     No sides together, so the score of one thread is close to one yes/no outcome. Its standard
+#     deviation at a mean of 0.5 is 0.5, the largest a score in [0, 1] can have and the limit of
+#     the Beta distribution. Chosen: 0.45, just inside that limit.
+#   abstention: the share of the 28 judgments answered "not enough information". If the 28 were
+#     independent, the spread at 0.5 would be 0.5 / sqrt(28) = 0.094, about the 0.10 of the other
+#     datasets; if they were fully tied (the model abstains on a comment as a whole), it would be
+#     0.5. Chosen: 0.25, which is the spread when the abstentions on two codes of one comment
+#     correlate at about 0.22 (0.5 x sqrt((1 + 27 x 0.22) / 28) = 0.25).
+quali_trends = { accuracy = 0.20, abstention = 0.10 }
+civic = { accuracy = 0.20, abstention = 0.10 }
+goemotions = { accuracy = 0.45, abstention = 0.25 }
+persuasion = { accuracy = 0.20, abstention = 0.10 }
+
+# ---- Interactions ---------------------------------------------------------------------------
+# "change_of_effect": how the effect of `factor` differs at each level of `by`. The generator
+# centres these numbers, so the average effect of `factor` stays as written under the dataset.
+
+[interactions.A]     # the gain from examples shrinks with more codes per prompt
+outcome = "accuracy"
+factor = "examples"
+by = "bundle"
+change_of_effect = { single = 0, quarters = 0, halves = -0.5, all = -3 }
+
+[interactions.B]     # reasoning helps only when a quote is requested: with a quote it gains 4,
+                     # without a quote 0; on average the 2 written under the dataset
+outcome = "accuracy"
+factor = "reasoning"
+by = "quote"
+difference_of_differences = 4
+
+[interactions.C]     # the rise in abstention from the quote shrinks with more codes per prompt
+outcome = "abstention"
+factor = "quote"
+by = "bundle"
+change_of_effect = { single = 0, quarters = 0, halves = -0.5, all = -2 }
+
+# ---- Quali-Trends ---------------------------------------------------------------------------
+
+[datasets.quali_trends.accuracy]
+examples = { with = 0, without = -2 }
+reasoning = { with = 0, without = 0 }                        # no effect
+quote = { with = -0.5, without = 0 }                         # worse, but inside the margin
+bundle = { single = 0, quarters = 0, halves = -0.5, all = -3 }
+interaction = "A"
+base = 0.50
+# best_setting: one best setting, 3 margins above the next. The bonus makes this setting 3 margins above the next.
+best_setting_bonus = [{ examples = "with", reasoning = "without", quote = "without", bundle = "single", bonus = 3.833333333333333, balanced_at = "all" }]
+
+[datasets.quali_trends.abstention]
+examples = { with = 0, without = 2 }                         # follows answer quality
+reasoning = { with = 0, without = 0 }                        # no change, as answer quality
+quote = { with = 3, without = 0 }                            # abstention alone
+bundle = { single = 0, quarters = 0, halves = 0.5, all = 2 } # follows answer quality
+interaction = "C"
+base = 0.20  # chosen so every planted mean stays above 0
+# best_setting: the best setting for answer quality is among the worst for abstention. The
+# bonus puts the best setting for answer quality third-highest of the 32 in abstention (no tie),
+# 1.3 margins below the two highest.
+best_setting_bonus = [{ examples = "with", reasoning = "without", quote = "without", bundle = "single", bonus = 6.5, balanced_at = "all" }]
+
+# ---- Civic ----------------------------------------------------------------------------------
+
+[datasets.civic.accuracy]
+examples = { with = 0, without = -3 }
+reasoning = { with = 0, without = 0 }                        # no effect
+quote = { with = 0, without = 0 }                            # no effect
+bundle = { single = 0, quarters = 0, halves = -0.5, all = -4 }
+interaction = "A"
+base = 0.60
+# best_setting: two exactly tied best settings. Two settings that differ only in the number of codes,
+# exactly tied, 3 margins above the next.
+best_setting_bonus = [
+  { examples = "with", reasoning = "without", quote = "without", bundle = "single", bonus = 4.680555555555556, balanced_at = "all" },
+  { examples = "with", reasoning = "without", quote = "without", bundle = "quarters", bonus = 4.708333333333334, balanced_at = "all" },
+]
+
+[datasets.civic.abstention]
+examples = { with = 0, without = 3 }                         # follows answer quality
+reasoning = { with = 0, without = 0 }                        # no change, as answer quality
+quote = { with = 3, without = 0 }                            # abstention alone
+bundle = { single = 0, quarters = 0, halves = 0, all = 0 }   # does not change, answer quality does
+interaction = "none"
+base = 0.05
+
+# ---- GoEmotions -----------------------------------------------------------------------------
+
+[datasets.goemotions.accuracy]
+examples = { with = 0, without = -4 }
+reasoning = { with = -0.5, without = 0 }                     # worse, but inside the margin
+quote = { with = 0, without = 0 }                            # no effect
+bundle = { single = 0, quarters = 0, halves = -0.5, all = -2 }
+interaction = "A"
+base = 0.55
+# best_setting: one best setting, 3 margins above the next. The same setting as in Quali-Trends.
+best_setting_bonus = [{ examples = "with", reasoning = "without", quote = "without", bundle = "single", bonus = 3.5833333333333335, balanced_at = "all" }]
+
+[datasets.goemotions.abstention]
+examples = { with = 0, without = 0.5 }                       # follows, inside the margin
+reasoning = { with = 0, without = 0 }                        # no change
+quote = { with = 2, without = 0 }                            # abstention alone
+bundle = { single = 2, quarters = 2, halves = 1.5, all = 0 } # opposite: worst answer quality, least abstention
+interaction = "C"
+base = 0.04
+
+# ---- Persuasion for Good (the dataset that differs) ------------------------------------------
+
+[datasets.persuasion.accuracy]
+examples = { with = 0, without = 0 }                         # no effect
+reasoning = { with = 0, without = -2 }
+quote = { with = -0.5, without = 0 }                         # worse, but inside the margin
+bundle = { single = -3, quarters = -0.5, halves = 0, all = 0 } # reversed
+interaction = "B"
+base = 0.55
+# best_setting: one best setting, another one than in the other datasets. 3 margins above the next.
+best_setting_bonus = [{ examples = "without", reasoning = "with", quote = "with", bundle = "halves", bonus = 2.8333333333333335, balanced_at = "single" }]
+
+[datasets.persuasion.abstention]
+examples = { with = 0, without = 0 }                         # no change, as answer quality
+reasoning = { with = 0, without = 0 }                        # does not change, answer quality does
+quote = { with = 4, without = 0 }                            # abstention alone
+bundle = { single = 2, quarters = 0.5, halves = 0, all = 0 } # follows answer quality (reversed)
+interaction = "C"
+base = 0.05
+
+# ---- Small shifts for otherwise zero contrasts ----------------------------------------------
+#
+# The dataset entries above give the original factor effects and interactions.
+# Each otherwise zero contrast becomes nonzero, with magnitude at most one-third of the margin.
+# The signed shifts of these contrasts sum to zero separately for main contrasts and two-factor
+# interactions within each dataset and outcome. Contrasts between linked levels can also move.
+#
+# main.<factor>: for a switch, the change in with minus without. For bundle, an offset at each level.
+# interactions.<factor>.<by>: for two switches, the change in the difference of differences.
+# When by is bundle, the offsets change the with-minus-without effect at the four bundle levels.
+# The generator centres these effects so the overall mean and unrelated factor means stay fixed.
+
+[datasets.quali_trends.accuracy.near_zero]
+main.reasoning = 2
+main.bundle = { single = 1, quarters = -1, halves = 0, all = 0 }
+interactions.examples.reasoning = 4
+interactions.examples.quote = -6
+interactions.examples.bundle = { single = -2, quarters = 2, halves = 0, all = 0 }
+interactions.reasoning.quote = -6
+interactions.reasoning.bundle = { single = -1, quarters = -3, halves = 1, all = 3 }
+interactions.quote.bundle = { single = 1, quarters = 2, halves = -1, all = -2 }
+
+[datasets.quali_trends.abstention.near_zero]
+main.reasoning = 4
+main.bundle = { single = 2, quarters = -2, halves = 0, all = 0 }
+interactions.examples.reasoning = -3
+interactions.examples.quote = -1
+interactions.examples.bundle = { single = 3, quarters = -3, halves = -2, all = 2 }
+interactions.reasoning.quote = -4
+interactions.reasoning.bundle = { single = -1, quarters = -2, halves = 1, all = 2 }
+interactions.quote.bundle = { single = 1, quarters = -1, halves = 0, all = 0 }
+
+[datasets.civic.accuracy.near_zero]
+main.reasoning = 3
+main.quote = -1
+main.bundle = { single = 1, quarters = -1, halves = 0, all = 0 }
+interactions.examples.reasoning = -6
+interactions.examples.quote = 5
+interactions.examples.bundle = { single = -2, quarters = 2, halves = 0, all = 0 }
+interactions.reasoning.quote = -1
+interactions.reasoning.bundle = { single = 2, quarters = -2, halves = -1, all = 1 }
+interactions.quote.bundle = { single = -2, quarters = 3, halves = 0, all = -1 }
+
+[datasets.civic.abstention.near_zero]
+main.reasoning = -2
+main.bundle = { single = -2, quarters = 3, halves = -1, all = 0 }
+interactions.examples.reasoning = -5
+interactions.examples.quote = -3
+interactions.examples.bundle = { single = -2, quarters = -3, halves = 3, all = 2 }
+interactions.reasoning.quote = 4
+interactions.reasoning.bundle = { single = 2, quarters = -3, halves = 3, all = -2 }
+interactions.quote.bundle = { single = 3, quarters = -1, halves = -3, all = 1 }
+
+[datasets.goemotions.accuracy.near_zero]
+main.quote = 2
+main.bundle = { single = 1, quarters = -1, halves = 0, all = 0 }
+interactions.examples.reasoning = 1
+interactions.examples.quote = -5
+interactions.examples.bundle = { single = 1, quarters = -1, halves = 0, all = 0 }
+interactions.reasoning.quote = -2
+interactions.reasoning.bundle = { single = 1, quarters = 2, halves = -1, all = -2 }
+interactions.quote.bundle = { single = -3, quarters = -2, halves = 3, all = 2 }
+
+[datasets.goemotions.abstention.near_zero]
+main.reasoning = -2
+main.bundle = { single = -1, quarters = 1, halves = 0, all = 0 }
+interactions.examples.reasoning = -2
+interactions.examples.quote = -3
+interactions.examples.bundle = { single = 0, quarters = -2, halves = 3, all = -1 }
+interactions.reasoning.quote = -3
+interactions.reasoning.bundle = { single = -1, quarters = 1, halves = -3, all = 3 }
+interactions.quote.bundle = { single = 1, quarters = -1, halves = 0, all = 0 }
+
+[datasets.persuasion.accuracy.near_zero]
+main.examples = -2
+main.bundle = { single = 0, quarters = 0, halves = -1, all = 1 }
+interactions.examples.reasoning = -6
+interactions.examples.quote = 6
+interactions.examples.bundle = { single = 2, quarters = 0, halves = -3, all = 1 }
+interactions.reasoning.bundle = { single = 0, quarters = 2, halves = 1, all = -3 }
+interactions.quote.bundle = { single = -3, quarters = -1, halves = 3, all = 1 }
+
+[datasets.persuasion.abstention.near_zero]
+main.examples = -2
+main.reasoning = -4
+main.bundle = { single = 0, quarters = 0, halves = -3, all = 3 }
+interactions.examples.reasoning = -5
+interactions.examples.quote = 6
+interactions.examples.bundle = { single = 0, quarters = 1, halves = -3, all = 2 }
+interactions.reasoning.quote = 1
+interactions.reasoning.bundle = { single = 1, quarters = -1, halves = 3, all = -3 }
+interactions.quote.bundle = { single = -2, quarters = 2, halves = 0, all = 0 }

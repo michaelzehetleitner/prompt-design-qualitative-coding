@@ -1,0 +1,681 @@
+[
+  {
+    "id": "persuader:logical-appeal",
+    "label": "logical-appeal",
+    "role": "persuader",
+    "definition": "Logical appeal refers to persuading others by using logical arguments. You can basically tell your partner what Save the Children is and how their donation is essential to help ensuring children’s rights to health, education, safety, etc. Convince your partner their donation will make a tangible impact for the world. Statistics and evidence can be used to support the argument.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 5 · logical-appeal"
+    },
+    "example": "Each spare pound pays for two notebooks, so a small gift still equips a pupil.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:emotion-appeal",
+    "label": "emotion-appeal",
+    "role": "persuader",
+    "definition": "Emotional appeal refers to persuading others by using emotions. It refers to the elicitation of specific emotions to influence others. Specifically, we identified four emotional appeals:~1) telling stories to involve participants, 2) eliciting empathy, 3) eliciting anger, and 4) eliciting the feeling of guilt.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 9 · emotion-appeal"
+    },
+    "example": "Picture a child opening a school bag and finding the supplies they needed.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:credibility-appeal",
+    "label": "credibility-appeal",
+    "role": "persuader",
+    "definition": "credibility-appeal, usually Happens after user ask-org-info, refers to the uses of credentials and citing organizational impacts to establish credibility and earn the persuadee's trust. The information usually comes from an objective source (e.g., the organization's website or other well-established websites).",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 13 · Credibility-appeal"
+    },
+    "example": "An independent auditor verified the school fund's account last winter.",
+    "example_source": "fictional rehearsal example",
+    "rules": [
+      "Different from  7. Donation-Information, this one is about the organization’s fact, instead of how the donation will be sent."
+    ],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:foot-in-the-door",
+    "label": "foot-in-the-door",
+    "role": "persuader",
+    "definition": "aims at getting a person to agree to a large request by having them agree to a small request first. refers to the strategy of starting with small donation requests to facilitate compliance followed by larger requests.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 19 · foot-in-the-door"
+    },
+    "example": "You could start with ten cents and decide later whether to add more.",
+    "example_source": "fictional rehearsal example",
+    "rules": [
+      "Note! Only when it’s used to persuade the partner to donate a small amount, it can be ‘foot-in-the-door’."
+    ],
+    "omitted_illustrations": [
+      "inline illustration in definition",
+      "inline counterexample in rule"
+    ]
+  },
+  {
+    "id": "persuader:self-modeling",
+    "label": "self-modeling",
+    "role": "persuader",
+    "definition": "role-model, social pressure, usually happens after persuade ask-for-donation-intention but can also happen in other occasions  as a strategy. refers to the strategy where the persuader first indicates his or her own intention to donate and chooses to act as a role model for the persuadee to follow.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 27 · self-modelling"
+    },
+    "example": "I put a pound into the collection when I signed up.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:personal-story",
+    "label": "personal-story",
+    "role": "persuader",
+    "definition": "Persuade by persuader’s  own story. refers to the strategy of using narrative exemplars to illustrate someone's donation experiences or the beneficiaries' positive outcomes, which can motivate others to follow the actions.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 32 · personal-Story"
+    },
+    "example": "My uncle taught at a school like this and used to buy the pencils himself.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:donation-information",
+    "label": "donation-information",
+    "role": "persuader",
+    "definition": "refers to providing specific information about the donation task, such as the donation procedure, donation range, etc. By providing detailed action guidance, this strategy can enhance the persuadee's self-efficacy and facilitates behavior compliance.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 37 · Donation-Information"
+    },
+    "example": "The collection goes directly to the schools that request supplies.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:source-related-inquiry",
+    "label": "source-related-inquiry",
+    "role": "persuader",
+    "definition": "asks if the persuadee is aware of the organization (i.e., the source in our specific donation task). Can happen in the beginning or in the middle or in the end, which will be an important factor to divide the dialogue to two parts.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 43 · source-related-inquiry"
+    },
+    "example": "Have you come across the classroom fund before?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:task-related-inquiry",
+    "label": "task-related-inquiry",
+    "role": "persuader",
+    "definition": "asks about the persuadee's opinion and expectation related to the task, such as their interests in knowing more about the organization. non-personal, ask interests in the organization, ask task-related information (not as strong and explicit as propose-donation)",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 49 · task-related-inquiry"
+    },
+    "example": "Did you see the directions for this collection exercise?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:personal-related-inquiry",
+    "label": "personal-related-inquiry",
+    "role": "persuader",
+    "definition": "asks about the persuadee's previous personal experiences relevant to charity donation. Inquiry of Personal experience that may be related to donation.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 59 · personal-related-inquiry (*)"
+    },
+    "example": "Do you enjoy working with children?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:proposition-of-donation",
+    "label": "proposition-of-donation",
+    "role": "persuader",
+    "definition": "Offering your partner to donate.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 71 · proposition-of-donation"
+    },
+    "example": "Would you like to contribute to the collection?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:ask-donation-amount",
+    "label": "ask-donation-amount",
+    "role": "persuader",
+    "definition": "ask for the specific donation amount. Corresponds to the “proposition of amount” in the paper.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 75 · ask-donation-amount"
+    },
+    "example": "How much would you like to put in?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:confirm-donation",
+    "label": "confirm-donation",
+    "role": "persuader",
+    "definition": "confirm donation amount. Corresponds to the “proposition of confirmation” in the paper.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 79 · confirm-donation"
+    },
+    "example": "Can I record the fifty cents you offered?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:ask-donate-more",
+    "label": "ask-donate-more",
+    "role": "persuader",
+    "definition": "corresponds to the “proposition of more donation” in the paper. Happens after the user agree-to-donate, can be possible combined with foot-in-the-door, but we can always distinguish them first and then combine.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 83 · ask-donate-more"
+    },
+    "example": "Could you add another twenty cents to your first gift?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:positive-to-inquiry",
+    "label": "positive-to-inquiry",
+    "role": "persuader",
+    "definition": "reply to task inquiry, dialog act that happens after certain inquiries.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 89 · positive-to-inquiry"
+    },
+    "example": "Yes, I am fond of running events for schools.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": [
+      "illustrative preceding questions within the source definition"
+    ]
+  },
+  {
+    "id": "persuader:negative-to-inquiry",
+    "label": "negative-to-inquiry",
+    "role": "persuader",
+    "definition": "reply to task inquiry, dialog act that happens after certain inquiries. Must be distinguished from negative-reaction-to-donation",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 97 · negative-to-inquiry"
+    },
+    "example": "No, I have never organized a collection.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": [
+      "illustrative preceding questions within the source definition"
+    ]
+  },
+  {
+    "id": "persuader:neutral-to-inquiry",
+    "label": "neutral-to-inquiry",
+    "role": "persuader",
+    "definition": "dialog act that happens after certain inquiries.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 104 · neutral-to-inquiry"
+    },
+    "example": "I am unsure whether I have seen that leaflet.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": [
+      "illustrative preceding questions within the source definition"
+    ]
+  },
+  {
+    "id": "persuader:comment-partner",
+    "label": "comment-partner",
+    "role": "persuader",
+    "definition": "corresponds to the ‘experience-affirmation’ in the paper. comment to partner’s previous statements, contains more information than a general ‘acknowledgement’.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 111 · comment-partner"
+    },
+    "example": "Your experience as a treasurer explains why you asked about the audit.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:thank",
+    "label": "thank",
+    "role": "persuader",
+    "definition": "usually Happens after user agree-to-donate. Can also be general ‘thank you’",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 116 · thank"
+    },
+    "example": "I appreciate you explaining that to me.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:you-are-welcome",
+    "label": "you-are-welcome",
+    "role": "persuader",
+    "definition": "reply to ‘thank you’",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 121 · you-are-welcome"
+    },
+    "example": "It was my pleasure to help with the explanation.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:ask-not-donate-reason",
+    "label": "ask-not-donate-reason",
+    "role": "persuader",
+    "definition": "happens after user disagree-donation",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 125 · ask-not-donate-reason"
+    },
+    "example": "Would you mind telling me what made you decide against a contribution?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:greeting",
+    "label": "greeting",
+    "role": "persuader",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "Good afternoon, it is nice to meet you here.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:closing",
+    "label": "closing",
+    "role": "persuader",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "I must head off now. Enjoy the rest of your evening.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:acknowledgement",
+    "label": "acknowledgement",
+    "role": "persuader",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "Understood, I follow what you mean.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:praise-user",
+    "label": "praise-user",
+    "role": "persuader",
+    "definition": "praise the user’s certain behaviors (such as user talks about previous donation)",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 145 · praise-user"
+    },
+    "example": "That was a remarkably thoughtful suggestion.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuader:off-task",
+    "label": "off-task",
+    "role": "persuader",
+    "definition": "Act that’s not related to the task.",
+    "definition_source": {
+      "file": "data/persuader_scheme.docx",
+      "locator": "Absatz 150 · Off-task"
+    },
+    "example": "The bakery on my street has just changed its opening hours.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:ask-org-info",
+    "label": "ask-org-info",
+    "role": "persuadee",
+    "definition": "ask questions about the charity. usually happens after the persuader “source-related-inquiry”",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 4 · ask-org-info"
+    },
+    "example": "Who oversees the classroom fund's work?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:ask-donation-procedure",
+    "label": "ask-donation-procedure",
+    "role": "persuadee",
+    "definition": "ask about how to donate, usually followed by donation-information",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 9 · ask-donation-procedure"
+    },
+    "example": "Which box do I tick to send the money?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:agree-donation",
+    "label": "agree-donation",
+    "role": "persuadee",
+    "definition": "sentences that explicitly indicate donation, usually short sentences.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 15 · agree-donation"
+    },
+    "example": "I would like to contribute to this fund today.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:disagree-donation",
+    "label": "disagree-donation",
+    "role": "persuadee",
+    "definition": "sentences that explicitly refuses donation, usually short sentences.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 19 · disagree-donation"
+    },
+    "example": "I will keep my payment and pass on this collection.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:disagree-donation-more",
+    "label": "disagree-donation-more",
+    "role": "persuadee",
+    "definition": "Decline to donate more after making a donation.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 23 · Disagree-donation-more"
+    },
+    "example": "I can give the amount I offered, but cannot increase it.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:provide-donation-amount",
+    "label": "provide-donation-amount",
+    "role": "persuadee",
+    "definition": "Indicate donation amount.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 27 · Provide-donation-amount"
+    },
+    "example": "My contribution will be sixty cents.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:confirm-donation",
+    "label": "confirm-donation",
+    "role": "persuadee",
+    "definition": "Confirm the donation amount.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 31 · Confirm-donation"
+    },
+    "example": "Yes, I confirm that it should be fifty cents.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:positive-reaction-to-donation",
+    "label": "positive-reaction-to-donation",
+    "role": "persuadee",
+    "definition": "sentences that shows persuadee’s opinions on the persuader’s last sentence (mostly passively responding, not proposing any new topic/idea, but more like responding to the persuader’s opinion), that shows general positive attitude towards a possible donation. 1) Can be ‘reasons for donation’ (in this case usually happens after agree-donation) 2) can be general opinion that usually happens after emotion_appeal/ logical_appeal/ propose_donation and other persuasive strategies.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 36 · positive-reaction–to-donation"
+    },
+    "example": "Getting supplies to those classrooms sounds worthwhile.",
+    "example_source": "fictional rehearsal example",
+    "rules": [
+      "This is a generic/broad class. These opinions are more towards a possible donation.",
+      "Different from General-agree, these sentences are usually long and contains some opinions (thoughts), but is not proposing a new thought, more passive. Need to consider context."
+    ],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:neutral-reaction-to-donation",
+    "label": "neutral-reaction-to-donation",
+    "role": "persuadee",
+    "definition": "sentences that shows persuadee’s opinions on the persuader’s last sentence (mostly passively, not proposing any new topic/idea, but more like responding to the persuader’s opinion), that shows general neutral attitude towards a possible donation. 1) can be general opinion that usually happens after emotion_appeal/ logical_appeal/ propose_donation and other persuasive strategies.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 53 · neutral-reaction–to-donation"
+    },
+    "example": "I can see both sides of making a contribution here.",
+    "example_source": "fictional rehearsal example",
+    "rules": [
+      "This is a generic/broad class. These opinions are more neutral towards a possible donation.",
+      "these sentences are usually long and contains some opinions (thoughts), but is not proposing a new thought, more passive. Need to consider context."
+    ],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:negative-reaction-to-donation",
+    "label": "negative-reaction-to-donation",
+    "role": "persuadee",
+    "definition": "sentences that shows persuadee’s opinions on the persuader’s last sentence (mostly passively, not proposing any new topic/idea, but more like responding to the persuader’s opinion), that shows general negative attitude towards a possible donation. 1) Can be ‘reasons for refuse donation’ (in this case usually happens after disagree-donation) 2) can be general opinion that usually happens after emotion_appeal/ logical_appeal/ propose_donation and other persuasive strategies.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 62 · negative-reaction–to-donation"
+    },
+    "example": "I would be uneasy about sending money through this exercise.",
+    "example_source": "fictional rehearsal example",
+    "rules": [
+      "This is a generic/broad class. These opinions are more against a possible donation.",
+      "Different from General-disagree, these sentences are usually long and contains some opinions (thoughts), but is not proposing a new thought, more passive. Need to consider context."
+    ],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:positive-to-inquiry",
+    "label": "positive-to-inquiry",
+    "role": "persuadee",
+    "definition": "reply to task-related-inquiry, simple dialog act that happens after certain inquiries.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 75 · positive-to-inquiry"
+    },
+    "example": "Yes, I am fond of running events for schools.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": [
+      "illustrative preceding questions within the source definition"
+    ]
+  },
+  {
+    "id": "persuadee:negative-to-inquiry",
+    "label": "negative-to-inquiry",
+    "role": "persuadee",
+    "definition": "reply to task-related-inquiry, simple dialog act that happens after certain inquiries. Must be distinguished from negative-reaction-to-donation",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 83 · negative-to-inquiry"
+    },
+    "example": "No, I have never organized a collection.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": [
+      "illustrative preceding questions within the source definition"
+    ]
+  },
+  {
+    "id": "persuadee:neutral-to-inquiry",
+    "label": "neutral-to-inquiry",
+    "role": "persuadee",
+    "definition": "simple dialog act that happens after certain inquiries.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 90 · neutral-to-inquiry"
+    },
+    "example": "I am unsure whether I have seen that leaflet.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": [
+      "illustrative preceding questions within the source definition"
+    ]
+  },
+  {
+    "id": "persuadee:ask-persuader-donation-intention",
+    "label": "ask-persuader-donation-intention",
+    "role": "persuadee",
+    "definition": "ask the persuader if they will donate. Followed by persuader’s self-modeling.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 96 · ask-persuader-donation-intention"
+    },
+    "example": "Are you planning to give part of your own payment too?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:task-related-inquiry",
+    "label": "task-related-inquiry",
+    "role": "persuadee",
+    "definition": "non-personal, ask interests in the organization, ask task-related information (not as strong and explicit as propose-donation)",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 101 · task-related-inquiry"
+    },
+    "example": "Did you see the directions for this collection exercise?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:personal-related-inquiry",
+    "label": "personal-related-inquiry",
+    "role": "persuadee",
+    "definition": "Inquiry of Personal experience that may be related to donation, can be possibly combined with task-related-inquiry in the future.",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 111 · personal-related-inquiry"
+    },
+    "example": "Do you enjoy working with children?",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:acknowledgement",
+    "label": "acknowledgement",
+    "role": "persuadee",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "Understood, I follow what you mean.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:greeting",
+    "label": "greeting",
+    "role": "persuadee",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "Good afternoon, it is nice to meet you here.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:closing",
+    "label": "closing",
+    "role": "persuadee",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "I must head off now. Enjoy the rest of your evening.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:thank",
+    "label": "thank",
+    "role": "persuadee",
+    "definition": "general thank you",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 134 · thank"
+    },
+    "example": "I appreciate you explaining that to me.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:you-are-welcome",
+    "label": "you-are-welcome",
+    "role": "persuadee",
+    "definition": null,
+    "definition_source": "study team addition",
+    "example": "It was my pleasure to help with the explanation.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  },
+  {
+    "id": "persuadee:off-task",
+    "label": "off-task",
+    "role": "persuadee",
+    "definition": "may be deleted later, not related the task",
+    "definition_source": {
+      "file": "data/persuadee_scheme.docx",
+      "locator": "Absatz 141 · off-task"
+    },
+    "example": "The bakery on my street has just changed its opening hours.",
+    "example_source": "fictional rehearsal example",
+    "rules": [],
+    "omitted_illustrations": []
+  }
+]

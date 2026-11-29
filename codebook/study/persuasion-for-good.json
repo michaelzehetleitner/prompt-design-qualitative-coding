@@ -1,0 +1,3204 @@
+{
+  "schema_version": 2,
+  "dataset": "persuasion-for-good",
+  "source_directory": "Persuasion_for_Good",
+  "tasks": [
+    {
+      "id": "persuader-label",
+      "label": "Persuader",
+      "coding_target": "Satz der überzeugenden Person",
+      "input_unit": "Dialog mit dem zu kodierenden Satz",
+      "context": "Die Kodierbeispiele verwenden den Gesprächskontext, um mehrdeutige Sätze einzuordnen. Der genaue Ausschnitt in der menschlichen Oberfläche ist nicht dokumentiert.",
+      "outputs": [
+        {
+          "id": "primary_label",
+          "type": "label",
+          "required": true,
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 15"
+          }
+        },
+        {
+          "id": "secondary_label",
+          "type": "label",
+          "required": false,
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 17"
+          }
+        }
+      ],
+      "release": "Originalspalten er_label_1 und er_label_2. Die beiden Slots bleiben erhalten, auch wenn beide denselben Wert tragen.",
+      "groups": [
+        {
+          "id": "appeal",
+          "label": "appeal",
+          "source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 3"
+          }
+        },
+        {
+          "id": "inquiry",
+          "label": "inquiry",
+          "source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 41"
+          }
+        },
+        {
+          "id": "dialog-act",
+          "label": "2) Dialog act side",
+          "source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 68"
+          }
+        }
+      ],
+      "options": [
+        {
+          "code": "logical-appeal",
+          "label": "logical-appeal",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 4 · Code 1"
+          },
+          "definition": {
+            "text": "Logical appeal refers to persuading others by using logical arguments. You can basically tell your partner what Save the Children is and how their donation is essential to help ensuring children’s rights to health, education, safety, etc. Convince your partner their donation will make a tangible impact for the world. Statistics and evidence can be used to support the argument.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 5 · logical-appeal"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘your donation will make their life better.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 6 · logical-appeal"
+              },
+              "kind": "manual",
+              "input": "your donation will make their life better.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 42
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "logical-appeal"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "appeal"
+        },
+        {
+          "code": "emotion-appeal",
+          "label": "emotion-appeal",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 8 · Code 2"
+          },
+          "definition": {
+            "text": "Emotional appeal refers to persuading others by using emotions. It refers to the elicitation of specific emotions to influence others. Specifically, we identified four emotional appeals:~1) telling stories to involve participants, 2) eliciting empathy, 3) eliciting anger, and 4) eliciting the feeling of guilt.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 9 · emotion-appeal"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘Kids are dying from hunger every minute.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 10 · emotion-appeal"
+              },
+              "kind": "manual",
+              "input": "Kids are dying from hunger every minute.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 40
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "emotion-appeal"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "appeal"
+        },
+        {
+          "code": "credibility-appeal",
+          "label": "Credibility-appeal",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 12 · Code 3"
+          },
+          "definition": {
+            "text": "credibility-appeal, usually Happens after user ask-org-info, refers to the uses of credentials and citing organizational impacts to establish credibility and earn the persuadee's trust. The information usually comes from an objective source (e.g., the organization's website or other well-established websites).",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 13 · Credibility-appeal"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘it’s an international organization…’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 15 · Credibility-appeal"
+              },
+              "kind": "manual",
+              "input": "it’s an international organization…",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 35
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "credibility-appeal"
+                ]
+              }
+            },
+            {
+              "text": "‘I searched it online, it’s ranked No.3 among all organizations…’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 16 · Credibility-appeal"
+              },
+              "kind": "manual",
+              "input": "I searched it online, it’s ranked No.3 among all organizations…",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 63
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "credibility-appeal"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "Different from  7. Donation-Information, this one is about the organization’s fact, instead of how the donation will be sent.",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 14 · Credibility-appeal"
+              }
+            }
+          ],
+          "group": "appeal"
+        },
+        {
+          "code": "foot-in-the-door",
+          "label": "foot-in-the-door",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 18 · Code 4"
+          },
+          "definition": {
+            "text": "aims at getting a person to agree to a large request by having them agree to a small request first. refers to the strategy of starting with small donation requests to facilitate compliance followed by larger requests  For instance, a persuader first asks for a smaller donation and extends the request to a larger amount after the persuadee shows intention to donate.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 19 · foot-in-the-door"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘even $0.1 would help’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 21 · foot-in-the-door"
+              },
+              "kind": "manual",
+              "input": "even $0.1 would help",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 20
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "foot-in-the-door"
+                ]
+              }
+            },
+            {
+              "text": "Persuader: It's for a great cause.\nPersuader: Children are the future and unfortunately too many of them don't get the quality of life that we take advantage of today.\nPersuader: Sometimes we're in a better place and we have to do what we can to help their conditions a little bit.\nPersuader: Even little bits can go a long way, you know?(NOT foot-in-the-door!)\nPersuadee: it does, and charities can go further with the amount of money donated.",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Tabelle 1 · foot-in-the-door · Exception"
+              },
+              "kind": "counterexample",
+              "input": "Persuader: It's for a great cause.\nPersuader: Children are the future and unfortunately too many of them don't get the quality of life that we take advantage of today.\nPersuader: Sometimes we're in a better place and we have to do what we can to help their conditions a little bit.\nPersuader: Even little bits can go a long way, you know?\nPersuadee: it does, and charities can go further with the amount of money donated.",
+              "input_targets": [
+                {
+                  "start": 293,
+                  "end": 338
+                }
+              ],
+              "expected": {
+                "excluded_labels": [
+                  "foot-in-the-door"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "Note! Only when it’s used to persuade the partner to donate a small amount, it can be ‘foot-in-the-door’,  e.g. the sentence ‘even little bits can go a long way’ is not foot-in-the-door in the following example,",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 24 · foot-in-the-door"
+              }
+            }
+          ],
+          "group": "appeal"
+        },
+        {
+          "code": "self-modeling",
+          "label": "self-modelling",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 26 · Code 5"
+          },
+          "definition": {
+            "text": "role-model, social pressure, usually happens after persuade ask-for-donation-intention but can also happen in other occasions  as a strategy. refers to the strategy where the persuader first indicates his or her own intention to donate and chooses to act as a role model for the persuadee to follow.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 27 · self-modelling"
+            }
+          },
+          "examples": [
+            {
+              "text": "- ‘I will also match your donation’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 28 · self-modelling"
+              },
+              "kind": "manual",
+              "input": "I will also match your donation",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 31
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "self-modeling"
+                ]
+              }
+            },
+            {
+              "text": "- ‘I will also donate.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 29 · self-modelling"
+              },
+              "kind": "manual",
+              "input": "I will also donate.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 19
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "self-modeling"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "appeal"
+        },
+        {
+          "code": "personal-story",
+          "label": "personal-Story",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 31 · Code 6"
+          },
+          "definition": {
+            "text": "Persuade by persuader’s  own story. refers to the strategy of using narrative exemplars to illustrate someone's donation experiences or the beneficiaries' positive outcomes, which can motivate others to follow the actions.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 32 · personal-Story"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘our family has received help from Save the Children’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 33 · personal-Story"
+              },
+              "kind": "manual",
+              "input": "our family has received help from Save the Children",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 51
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-story"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "appeal"
+        },
+        {
+          "code": "donation-information",
+          "label": "Donation-Information",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 36 · Code 7"
+          },
+          "definition": {
+            "text": "refers to providing specific information about the donation task, such as the donation procedure, donation range, etc. By providing detailed action guidance, this strategy can enhance the persuadee's self-efficacy and facilitates behavior compliance.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 37 · Donation-Information"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘the researchers will collect the donation and send it to save the children.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 38 · Donation-Information"
+              },
+              "kind": "manual",
+              "input": "the researchers will collect the donation and send it to save the children.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 75
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "donation-information"
+                ]
+              }
+            },
+            {
+              "text": "‘how much do you think i should donate’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 39 · Donation-Information"
+              },
+              "kind": "manual",
+              "input": "how much do you think i should donate",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "donation-information"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "appeal"
+        },
+        {
+          "code": "source-related-inquiry",
+          "label": "source-related-inquiry",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 42 · Code 8"
+          },
+          "definition": {
+            "text": "asks if the persuadee is aware of the organization (i.e., the source in our specific donation task). Can happen in the beginning or in the middle or in the end, which will be an important factor to divide the dialogue to two parts.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 43 · source-related-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘have you heard of ‘save the children’’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 44 · source-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "have you heard of ‘save the children’",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "source-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘do you know about ‘save the children’’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 45 · source-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you know about ‘save the children’",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "source-related-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "inquiry"
+        },
+        {
+          "code": "task-related-inquiry",
+          "label": "task-related-inquiry",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 48 · Code 9"
+          },
+          "definition": {
+            "text": "asks about the persuadee's opinion and expectation related to the task, such as their interests in knowing more about the organization. non-personal, ask interests in the organization, ask task-related information (not as strong and explicit as propose-donation)",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 49 · task-related-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘do you want to get involved?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 50 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you want to get involved?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 28
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘do you want to know the organization more?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 51 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you want to know the organization more?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 42
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘would it be something you are interested in?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 52 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "would it be something you are interested in?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 44
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘is this something you would consider?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 53 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "is this something you would consider?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘are you sure you don’t want to be involved?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 54 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "are you sure you don’t want to be involved?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 43
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘what do you think of the charity?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 55 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "what do you think of the charity?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 33
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "inquiry"
+        },
+        {
+          "code": "personal-related-inquiry",
+          "label": "personal-related-inquiry (*)",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 58 · Code 10"
+          },
+          "definition": {
+            "text": "asks about the persuadee's previous personal experiences relevant to charity donation. Inquiry of Personal experience that may be related to donation.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 59 · personal-related-inquiry (*)"
+            }
+          },
+          "examples": [
+            {
+              "text": "“do you have kids”,",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 61 · personal-related-inquiry (*)"
+              },
+              "kind": "manual",
+              "input": "do you have kids",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 16
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘have you experienced blah…’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 62 · personal-related-inquiry (*)"
+              },
+              "kind": "manual",
+              "input": "have you experienced blah…",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 26
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘in your family…’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 63 · personal-related-inquiry (*)"
+              },
+              "kind": "manual",
+              "input": "in your family…",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 15
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘do you donate’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 64 · personal-related-inquiry (*)"
+              },
+              "kind": "manual",
+              "input": "do you donate",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 13
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "“do you care about children’s rights”",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 65 · personal-related-inquiry (*)"
+              },
+              "kind": "manual",
+              "input": "do you care about children’s rights",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 35
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "inquiry"
+        },
+        {
+          "code": "proposition-of-donation",
+          "label": "proposition-of-donation",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 70 · Code 11"
+          },
+          "definition": {
+            "text": "Offering your partner to donate.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 71 · proposition-of-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘would you like to consider a donation?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 72 · proposition-of-donation"
+              },
+              "kind": "manual",
+              "input": "would you like to consider a donation?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 38
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "proposition-of-donation"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "ask-donation-amount",
+          "label": "ask-donation-amount",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 74 · Code 12"
+          },
+          "definition": {
+            "text": "ask for the specific donation amount. Corresponds to the “proposition of amount” in the paper.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 75 · ask-donation-amount"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘how much would you donate?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 76 · ask-donation-amount"
+              },
+              "kind": "manual",
+              "input": "how much would you donate?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 26
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-donation-amount"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "confirm-donation",
+          "label": "confirm-donation",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 78 · Code 13"
+          },
+          "definition": {
+            "text": "confirm donation amount. Corresponds to the “proposition of confirmation” in the paper.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 79 · confirm-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘are you sure you want to donate $0.5?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 80 · confirm-donation"
+              },
+              "kind": "manual",
+              "input": "are you sure you want to donate $0.5?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "confirm-donation"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "ask-donate-more",
+          "label": "ask-donate-more",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 82 · Code 14"
+          },
+          "definition": {
+            "text": "corresponds to the “proposition of more donation” in the paper. Happens after the user agree-to-donate, can be possible combined with foot-in-the-door, but we can always distinguish them first and then combine.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 83 · ask-donate-more"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘would you consider donate a bit more?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 85 · ask-donate-more"
+              },
+              "kind": "manual",
+              "input": "would you consider donate a bit more?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-donate-more"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "positive-to-inquiry",
+          "label": "positive-to-inquiry",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 88 · Code 15"
+          },
+          "definition": {
+            "text": "reply to task inquiry, dialog act that happens after certain inquiries, such as ‘have you donated before?’, ‘have you heard of the organization?’, ‘do you have kids’,",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 89 · positive-to-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "“yes, I have heard of the organization.”",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 91 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "yes, I have heard of the organization.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 38
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "“Yes, I have donated before to some charity”",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 92 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "Yes, I have donated before to some charity",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 42
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘yes, I have kids. ‘",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 93 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "yes, I have kids.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 17
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "Yeah I have, what an awful situation that is.",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 94 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "Yeah I have, what an awful situation that is.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 45
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "negative-to-inquiry",
+          "label": "negative-to-inquiry",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 96 · Code 16"
+          },
+          "definition": {
+            "text": "reply to task inquiry, dialog act that happens after certain inquiries, such as ‘have you donated before?’, ‘have you heard of the organization?’, ‘do you have kids’. Must be distinguished from negative-reaction-to-donation",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 97 · negative-to-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘no, I haven’t heard of.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 99 · negative-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "no, I haven’t heard of.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 23
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘no, I haven’t donated before’.",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 100 · negative-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "no, I haven’t donated before",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 28
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘no, I don’t have kids.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 101 · negative-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "no, I don’t have kids.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 22
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-to-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "neutral-to-inquiry",
+          "label": "neutral-to-inquiry",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 103 · Code 17"
+          },
+          "definition": {
+            "text": "dialog act that happens after certain inquiries, such as ‘have you donated before?’, ‘have you heard of the organization?’, ‘do you have kids’",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 104 · neutral-to-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "“maybe”,",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 106 · neutral-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "maybe",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 5
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "neutral-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "“I don’t know”",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 107 · neutral-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "I don’t know",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 12
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "neutral-to-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "comment-partner",
+          "label": "comment-partner",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 110 · Code 18"
+          },
+          "definition": {
+            "text": "corresponds to the ‘experience-affirmation’ in the paper. comment to partner’s previous statements, contains more information than a general ‘acknowledgement’.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 111 · comment-partner"
+            }
+          },
+          "examples": [
+            {
+              "text": "Ee: “I’ve donated to STC for a long time.”\ner: \"Well, STC is a great one! They help a vast amount of kids.\"",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absätze 112–113 · comment-partner"
+              },
+              "kind": "manual",
+              "input": "Ee: I’ve donated to STC for a long time.\ner: Well, STC is a great one! They help a vast amount of kids.",
+              "expected": {
+                "labels": [
+                  "comment-partner"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "thank",
+          "label": "thank",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 115 · Code 19"
+          },
+          "definition": {
+            "text": "usually Happens after user agree-to-donate. Can also be general ‘thank you’",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 116 · thank"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘thanks so much for your donation.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 117 · thank"
+              },
+              "kind": "manual",
+              "input": "thanks so much for your donation.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 33
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "thank"
+                ]
+              }
+            },
+            {
+              "text": "‘thanks.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 118 · thank"
+              },
+              "kind": "manual",
+              "input": "thanks.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "thank"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "you-are-welcome",
+          "label": "you-are-welcome",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 120 · Code 20"
+          },
+          "definition": {
+            "text": "reply to ‘thank you’",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 121 · you-are-welcome"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘you are welcome.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 122 · you-are-welcome"
+              },
+              "kind": "manual",
+              "input": "you are welcome.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 16
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "you-are-welcome"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "ask-not-donate-reason",
+          "label": "ask-not-donate-reason",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 124 · Code 21"
+          },
+          "definition": {
+            "text": "happens after user disagree-donation",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 125 · ask-not-donate-reason"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘may I ask why’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 126 · ask-not-donate-reason"
+              },
+              "kind": "manual",
+              "input": "may I ask why",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 13
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-not-donate-reason"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "greeting",
+          "label": "greeting",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 130 · Code 22"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘hello’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 131 · greeting"
+              },
+              "kind": "manual",
+              "input": "hello",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 5
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "greeting"
+                ]
+              }
+            },
+            {
+              "text": "‘how are you’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 132 · greeting"
+              },
+              "kind": "manual",
+              "input": "how are you",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 11
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "greeting"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "closing",
+          "label": "closing",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 134 · Code 23"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘goodbye’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 135 · closing"
+              },
+              "kind": "manual",
+              "input": "goodbye",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "closing"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "acknowledgement",
+          "label": "acknowledgement",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 137 · Code 24"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘absolutely’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 138 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "absolutely",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 10
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘exactly’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 139 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "exactly",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘yes’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 140 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "yes",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 3
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘ok’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 141 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "ok",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 2
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘alright’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 142 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "alright",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "praise-user",
+          "label": "praise-user",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 144 · Code 25"
+          },
+          "definition": {
+            "text": "praise the user’s certain behaviors (such as user talks about previous donation)",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 145 · praise-user"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘that’s very kind of you to do so!’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 146 · praise-user"
+              },
+              "kind": "manual",
+              "input": "that’s very kind of you to do so!",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 33
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "praise-user"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "off-task",
+          "label": "Off-task",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 149 · Code 26"
+          },
+          "definition": {
+            "text": "Act that’s not related to the task.",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 150 · Off-task"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘what is the weather?’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 151 · Off-task"
+              },
+              "kind": "manual",
+              "input": "what is the weather?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 20
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "off-task"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        },
+        {
+          "code": "other",
+          "label": "other",
+          "label_source": {
+            "file": "data/persuader_scheme.docx",
+            "locator": "Absatz 153 · Code 27"
+          },
+          "definition": {
+            "text": "Act that doesn’t belong any of the above categories, if the flow is weird, label it as ‘other’ so that it can be deleted later",
+            "source": {
+              "file": "data/persuader_scheme.docx",
+              "locator": "Absatz 154 · other"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘I can certainly understand where you are coming from, and family does come first.’",
+              "source": {
+                "file": "data/persuader_scheme.docx",
+                "locator": "Absatz 155 · other"
+              },
+              "kind": "manual",
+              "input": "I can certainly understand where you are coming from, and family does come first.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 81
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "other"
+                ]
+              }
+            }
+          ],
+          "rules": [],
+          "group": "dialog-act"
+        }
+      ],
+      "sources": [
+        {
+          "file": "data/persuader_scheme.docx",
+          "locator": "Persuader"
+        },
+        {
+          "file": "data/AnnotatedData/readme.md",
+          "locator": "AnnotatedData, Dateibeschreibung"
+        }
+      ],
+      "source_notes": [
+        {
+          "text": "* Unit: Sentence in utterances",
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 14"
+          }
+        },
+        {
+          "text": "* er_label_1: The most salient label for the persuader side",
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 15"
+          }
+        },
+        {
+          "text": "* er_label_2: The 2nd most salient label for the persuader side, most utterances don't have a second label",
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 17"
+          }
+        }
+      ],
+      "rules": []
+    },
+    {
+      "id": "persuadee-label",
+      "label": "Persuadee",
+      "coding_target": "Satz der angesprochenen Person",
+      "input_unit": "Dialog mit dem zu kodierenden Satz",
+      "context": "Die Kodierbeispiele verwenden den Gesprächskontext, um mehrdeutige Sätze einzuordnen. Der genaue Ausschnitt in der menschlichen Oberfläche ist nicht dokumentiert.",
+      "outputs": [
+        {
+          "id": "primary_label",
+          "type": "label",
+          "required": true,
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 16"
+          }
+        },
+        {
+          "id": "secondary_label",
+          "type": "label",
+          "required": false,
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 18"
+          }
+        }
+      ],
+      "release": "Originalspalten ee_label_1 und ee_label_2. Die beiden Slots bleiben erhalten, auch wenn beide denselben Wert tragen. Die README nennt den zweiten Persuadee-Slot fälschlich er_label_2. Zwei Zeilen verwenden non-personal-Task-related-inquiry. Das Manual beschreibt task-related-inquiry als nicht persönlich. Die Zuordnung dieser Rohschreibweise ist plausibel.",
+      "groups": [],
+      "options": [
+        {
+          "code": "ask-org-info",
+          "label": "ask-org-info",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 3 · ask-org-info"
+          },
+          "definition": {
+            "text": "ask questions about the charity. usually happens after the persuader “source-related-inquiry”",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 4 · ask-org-info"
+            }
+          },
+          "examples": [
+            {
+              "text": "What’s it about?",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 5 · ask-org-info"
+              },
+              "kind": "manual",
+              "input": "What’s it about?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 16
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-org-info"
+                ]
+              }
+            },
+            {
+              "text": "Tell me more about it",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 6 · ask-org-info"
+              },
+              "kind": "manual",
+              "input": "Tell me more about it",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 21
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-org-info"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "ask-donation-procedure",
+          "label": "ask-donation-procedure",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 8 · ask-donation-procedure"
+          },
+          "definition": {
+            "text": "ask about how to donate, usually followed by donation-information",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 9 · ask-donation-procedure"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘how can I donate?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 10 · ask-donation-procedure"
+              },
+              "kind": "manual",
+              "input": "how can I donate?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 17
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-donation-procedure"
+                ]
+              }
+            },
+            {
+              "text": "‘how can I help?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 11 · ask-donation-procedure"
+              },
+              "kind": "manual",
+              "input": "how can I help?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 15
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-donation-procedure"
+                ]
+              }
+            },
+            {
+              "text": "‘how much do you think i should donate?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 12 · ask-donation-procedure"
+              },
+              "kind": "manual",
+              "input": "how much do you think i should donate?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 38
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-donation-procedure"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "agree-donation",
+          "label": "agree-donation",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 14 · agree-donation"
+          },
+          "definition": {
+            "text": "sentences that explicitly indicate donation, usually short sentences.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 15 · agree-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "- I will donate.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 16 · agree-donation"
+              },
+              "kind": "manual",
+              "input": "I will donate.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 14
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "agree-donation"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "disagree-donation",
+          "label": "disagree-donation",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 18 · disagree-donation"
+          },
+          "definition": {
+            "text": "sentences that explicitly refuses donation, usually short sentences.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 19 · disagree-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "no, I don’t want to donate this time.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 20 · disagree-donation"
+              },
+              "kind": "manual",
+              "input": "no, I don’t want to donate this time.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "disagree-donation"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "disagree-donation-more",
+          "label": "Disagree-donation-more",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 22 · Disagree-donation-more"
+          },
+          "definition": {
+            "text": "Decline to donate more after making a donation.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 23 · Disagree-donation-more"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘I cannot donate more.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 24 · Disagree-donation-more"
+              },
+              "kind": "manual",
+              "input": "I cannot donate more.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 21
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "disagree-donation-more"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "provide-donation-amount",
+          "label": "Provide-donation-amount",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 26 · Provide-donation-amount"
+          },
+          "definition": {
+            "text": "Indicate donation amount.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 27 · Provide-donation-amount"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘I’d like to donate 0.5.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 28 · Provide-donation-amount"
+              },
+              "kind": "manual",
+              "input": "I’d like to donate 0.5.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 23
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "provide-donation-amount"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "confirm-donation",
+          "label": "Confirm-donation",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 30 · Confirm-donation"
+          },
+          "definition": {
+            "text": "Confirm the donation amount.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 31 · Confirm-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "Er: ‘do you confirm your donation to be 0.1?’\nEe: ‘yes, I confirm I want to donate $0.1.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absätze 32–33 · Confirm-donation"
+              },
+              "kind": "manual",
+              "input": "Er: do you confirm your donation to be 0.1?\nEe: yes, I confirm I want to donate $0.1.",
+              "input_targets": [
+                {
+                  "start": 48,
+                  "end": 85
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "confirm-donation"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "positive-reaction-to-donation",
+          "label": "positive-reaction–to-donation",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 35 · positive-reaction–to-donation"
+          },
+          "definition": {
+            "text": "sentences that shows persuadee’s opinions on the persuader’s last sentence (mostly passively responding, not proposing any new topic/idea, but more like responding to the persuader’s opinion), that shows general positive attitude towards a possible donation. 1) Can be ‘reasons for donation’ (in this case usually happens after agree-donation) 2) can be general opinion that usually happens after emotion_appeal/ logical_appeal/ propose_donation and other persuasive strategies.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 36 · positive-reaction–to-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "Persuadee: ‘I think children’s right are really important’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 42 · positive-reaction–to-donation"
+              },
+              "kind": "manual",
+              "input": "Persuadee: I think children’s right are really important",
+              "input_targets": [
+                {
+                  "start": 11,
+                  "end": 56
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-reaction-to-donation"
+                ]
+              }
+            },
+            {
+              "text": "Persuade: ‘I’ve been donating for years. ’ (context is positive towards donation, no disagree-donation-yet)",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 43 · positive-reaction–to-donation"
+              },
+              "kind": "manual",
+              "context": {
+                "text": "(context is positive towards donation, no disagree-donation-yet)",
+                "source": {
+                  "file": "data/persuadee_scheme.docx",
+                  "locator": "Absatz 43 · positive-reaction–to-donation"
+                }
+              },
+              "input": "Persuade: I’ve been donating for years.",
+              "input_targets": [
+                {
+                  "start": 10,
+                  "end": 39
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-reaction-to-donation"
+                ]
+              }
+            },
+            {
+              "text": "persuader: Save the children's goal is to promotes children's rights, provides relief and helps support children in developing countries.\npersuadee: I'm glad organizations like Save the Children are helping. I wish I could do something to help.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absätze 44–45 · positive-reaction–to-donation"
+              },
+              "kind": "manual",
+              "input": "persuader: Save the children's goal is to promotes children's rights, provides relief and helps support children in developing countries.\npersuadee: I'm glad organizations like Save the Children are helping. I wish I could do something to help.",
+              "expected": {
+                "labels": [
+                  "positive-reaction-to-donation"
+                ]
+              }
+            },
+            {
+              "text": "persuader: How do you feel about those who were unluckily born to poor circumstances?\nPersuadee: I feel like it's a shame and I wish we could do more.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absätze 47–48 · positive-reaction–to-donation"
+              },
+              "kind": "manual",
+              "input": "persuader: How do you feel about those who were unluckily born to poor circumstances?\nPersuadee: I feel like it's a shame and I wish we could do more.",
+              "input_targets": [
+                {
+                  "start": 97,
+                  "end": 150
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-reaction-to-donation"
+                ]
+              }
+            },
+            {
+              "text": "Ee: I'm glad a charity like that exists internationally.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 50 · positive-reaction–to-donation"
+              },
+              "kind": "manual",
+              "input": "Ee: I'm glad a charity like that exists internationally.",
+              "input_targets": [
+                {
+                  "start": 4,
+                  "end": 56
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-reaction-to-donation"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "This is a generic/broad class. These opinions are more towards a possible donation.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 38 · positive-reaction–to-donation"
+              }
+            },
+            {
+              "text": "Different from General-agree, these sentences are usually long and contains some opinions (thoughts), but is not proposing a new thought, more passive. Need to consider context.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 40 · positive-reaction–to-donation"
+              }
+            }
+          ]
+        },
+        {
+          "code": "neutral-reaction-to-donation",
+          "label": "neutral-reaction–to-donation",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 52 · neutral-reaction–to-donation"
+          },
+          "definition": {
+            "text": "sentences that shows persuadee’s opinions on the persuader’s last sentence (mostly passively, not proposing any new topic/idea, but more like responding to the persuader’s opinion), that shows general neutral attitude towards a possible donation. 1) can be general opinion that usually happens after emotion_appeal/ logical_appeal/ propose_donation and other persuasive strategies.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 53 · neutral-reaction–to-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘okay, glad to know.’, usually after persuader’s made certain statements.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 59 · neutral-reaction–to-donation"
+              },
+              "kind": "manual",
+              "context": {
+                "text": "usually after persuader’s made certain statements.",
+                "source": {
+                  "file": "data/persuadee_scheme.docx",
+                  "locator": "Absatz 59 · neutral-reaction–to-donation"
+                }
+              },
+              "input": "okay, glad to know.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 19
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "neutral-reaction-to-donation"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "This is a generic/broad class. These opinions are more neutral towards a possible donation.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 55 · neutral-reaction–to-donation"
+              }
+            },
+            {
+              "text": "these sentences are usually long and contains some opinions (thoughts), but is not proposing a new thought, more passive. Need to consider context.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 57 · neutral-reaction–to-donation"
+              }
+            }
+          ]
+        },
+        {
+          "code": "negative-reaction-to-donation",
+          "label": "negative-reaction–to-donation",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 61 · negative-reaction–to-donation"
+          },
+          "definition": {
+            "text": "sentences that shows persuadee’s opinions on the persuader’s last sentence (mostly passively, not proposing any new topic/idea, but more like responding to the persuader’s opinion), that shows general negative attitude towards a possible donation. 1) Can be ‘reasons for refuse donation’ (in this case usually happens after disagree-donation) 2) can be general opinion that usually happens after emotion_appeal/ logical_appeal/ propose_donation and other persuasive strategies.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 62 · negative-reaction–to-donation"
+            }
+          },
+          "examples": [
+            {
+              "text": "persuadee: I am already making a different in many children’s life. (context is he declines to donate, this is providing the reason for refusing)",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 68 · negative-reaction–to-donation"
+              },
+              "kind": "manual",
+              "context": {
+                "text": "(context is he declines to donate, this is providing the reason for refusing)",
+                "source": {
+                  "file": "data/persuadee_scheme.docx",
+                  "locator": "Absatz 68 · negative-reaction–to-donation"
+                }
+              },
+              "input": "persuadee: I am already making a different in many children’s life.",
+              "input_targets": [
+                {
+                  "start": 11,
+                  "end": 67
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-reaction-to-donation"
+                ]
+              }
+            },
+            {
+              "text": "persuadee: ‘I’ve been donating for years. ’ (context is disagree-donation-yet, this is providing the reason for refusing)",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 69 · negative-reaction–to-donation"
+              },
+              "kind": "manual",
+              "context": {
+                "text": "(context is disagree-donation-yet, this is providing the reason for refusing)",
+                "source": {
+                  "file": "data/persuadee_scheme.docx",
+                  "locator": "Absatz 69 · negative-reaction–to-donation"
+                }
+              },
+              "input": "persuadee: I’ve been donating for years.",
+              "input_targets": [
+                {
+                  "start": 11,
+                  "end": 40
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-reaction-to-donation"
+                ]
+              }
+            },
+            {
+              "text": "Persuader: Save the children's goal is to promotes children's rights, provides relief and helps support children in developing countries.\nPersuadee: I just don’t believe in these organizations. (can also be disagree-donation-reason)",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absätze 70–71 · negative-reaction–to-donation"
+              },
+              "kind": "manual",
+              "input": "Persuader: Save the children's goal is to promotes children's rights, provides relief and helps support children in developing countries.\nPersuadee: I just don’t believe in these organizations.",
+              "input_targets": [
+                {
+                  "start": 149,
+                  "end": 193
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-reaction-to-donation"
+                ]
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "This is a generic/broad class. These opinions are more against a possible donation.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 64 · negative-reaction–to-donation"
+              }
+            },
+            {
+              "text": "Different from General-disagree, these sentences are usually long and contains some opinions (thoughts), but is not proposing a new thought, more passive. Need to consider context.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 66 · negative-reaction–to-donation"
+              }
+            }
+          ]
+        },
+        {
+          "code": "positive-to-inquiry",
+          "label": "positive-to-inquiry",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 74 · positive-to-inquiry"
+          },
+          "definition": {
+            "text": "reply to task-related-inquiry, simple dialog act that happens after certain inquiries, such as ‘have you donated before?’, ‘have you heard of the organization?’, ‘do you have kids’,",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 75 · positive-to-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "“yes, I have heard of the organization.”",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 77 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "yes, I have heard of the organization.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 38
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "“Yes, I have donated before to some charity”",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 78 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "Yes, I have donated before to some charity",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 42
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘yes, I have kids. ‘",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 79 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "yes, I have kids.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 17
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "Yeah I have, what an awful situation that is.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 80 · positive-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "Yeah I have, what an awful situation that is.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 45
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "positive-to-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "negative-to-inquiry",
+          "label": "negative-to-inquiry",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 82 · negative-to-inquiry"
+          },
+          "definition": {
+            "text": "reply to task-related-inquiry, simple dialog act that happens after certain inquiries, such as ‘have you donated before?’, ‘have you heard of the organization?’, ‘do you have kids’. Must be distinguished from negative-reaction-to-donation",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 83 · negative-to-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘no, I haven’t heard of.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 85 · negative-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "no, I haven’t heard of.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 23
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘no, I haven’t donated before’.",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 86 · negative-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "no, I haven’t donated before",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 28
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘no, I don’t have kids.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 87 · negative-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "no, I don’t have kids.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 22
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "negative-to-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "neutral-to-inquiry",
+          "label": "neutral-to-inquiry",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 89 · neutral-to-inquiry"
+          },
+          "definition": {
+            "text": "simple dialog act that happens after certain inquiries, such as ‘have you donated before?’, ‘have you heard of the organization?’, ‘do you have kids’",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 90 · neutral-to-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "“maybe”,",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 92 · neutral-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "maybe",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 5
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "neutral-to-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "“I don’t know”",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 93 · neutral-to-inquiry"
+              },
+              "kind": "manual",
+              "input": "I don’t know",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 12
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "neutral-to-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "ask-persuader-donation-intention",
+          "label": "ask-persuader-donation-intention",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 95 · ask-persuader-donation-intention"
+          },
+          "definition": {
+            "text": "ask the persuader if they will donate. Followed by persuader’s self-modeling.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 96 · ask-persuader-donation-intention"
+            }
+          },
+          "examples": [
+            {
+              "text": "“are you going to donate as well?”",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 98 · ask-persuader-donation-intention"
+              },
+              "kind": "manual",
+              "input": "are you going to donate as well?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 32
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "ask-persuader-donation-intention"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "task-related-inquiry",
+          "label": "task-related-inquiry",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 100 · task-related-inquiry"
+          },
+          "definition": {
+            "text": "non-personal, ask interests in the organization, ask task-related information (not as strong and explicit as propose-donation)",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 101 · task-related-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘do you want to get involved?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 102 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you want to get involved?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 28
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘do you want to know the organization more?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 103 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you want to know the organization more?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 42
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘would it be something you are interested in?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 104 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "would it be something you are interested in?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 44
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘is this something you would consider?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 105 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "is this something you would consider?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 37
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘are you sure you don’t want to be involved?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 106 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "are you sure you don’t want to be involved?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 43
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘what do you think of the charity?’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 107 · task-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "what do you think of the charity?",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 33
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "task-related-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "personal-related-inquiry",
+          "label": "personal-related-inquiry",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 110 · personal-related-inquiry"
+          },
+          "definition": {
+            "text": "Inquiry of Personal experience that may be related to donation, can be possibly combined with task-related-inquiry in the future.",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 111 · personal-related-inquiry"
+            }
+          },
+          "examples": [
+            {
+              "text": "“do you have kids”,",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 113 · personal-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you have kids",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 16
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘have you experienced blah…’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 114 · personal-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "have you experienced blah…",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 26
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘in your family…’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 115 · personal-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "in your family…",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 15
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "‘do you donate’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 116 · personal-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you donate",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 13
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            },
+            {
+              "text": "“do you care about children’s rights”",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 117 · personal-related-inquiry"
+              },
+              "kind": "manual",
+              "input": "do you care about children’s rights",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 35
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "personal-related-inquiry"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "acknowledgement",
+          "label": "acknowledgement",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 119 · acknowledgement"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘absolutely’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 120 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "absolutely",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 10
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘exactly’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 121 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "exactly",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘yes’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 122 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "yes",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 3
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘ok’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 123 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "ok",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 2
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            },
+            {
+              "text": "‘alright’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 124 · acknowledgement"
+              },
+              "kind": "manual",
+              "input": "alright",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "acknowledgement"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "greeting",
+          "label": "greeting",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 127 · greeting"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘hello how are you’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 128 · greeting"
+              },
+              "kind": "manual",
+              "input": "hello how are you",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 17
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "greeting"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "closing",
+          "label": "closing",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 130 · closing"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘thank you, good bye.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 131 · closing"
+              },
+              "kind": "manual",
+              "input": "thank you, good bye.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 20
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "closing"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "thank",
+          "label": "thank",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 133 · thank"
+          },
+          "definition": {
+            "text": "general thank you",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 134 · thank"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘thanks.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 135 · thank"
+              },
+              "kind": "manual",
+              "input": "thanks.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 7
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "thank"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "you-are-welcome",
+          "label": "you-are-welcome",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 137 · you-are-welcome"
+          },
+          "definition": null,
+          "examples": [
+            {
+              "text": "‘you are welcome.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 138 · you-are-welcome"
+              },
+              "kind": "manual",
+              "input": "you are welcome.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 16
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "you-are-welcome"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "off-task",
+          "label": "off-task",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 140 · off-task"
+          },
+          "definition": {
+            "text": "may be deleted later, not related the task",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 141 · off-task"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘what’s the weather’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 142 · off-task"
+              },
+              "kind": "manual",
+              "input": "what’s the weather",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 18
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "off-task"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        },
+        {
+          "code": "other",
+          "label": "other",
+          "label_source": {
+            "file": "data/persuadee_scheme.docx",
+            "locator": "Absatz 144 · other"
+          },
+          "definition": {
+            "text": "related to the task, but doesn’t belong to any categories above. can be deleted later",
+            "source": {
+              "file": "data/persuadee_scheme.docx",
+              "locator": "Absatz 145 · other"
+            }
+          },
+          "examples": [
+            {
+              "text": "‘I can certainly understand where you are coming from, and family does come first.’",
+              "source": {
+                "file": "data/persuadee_scheme.docx",
+                "locator": "Absatz 146 · other"
+              },
+              "kind": "manual",
+              "input": "I can certainly understand where you are coming from, and family does come first.",
+              "input_targets": [
+                {
+                  "start": 0,
+                  "end": 81
+                }
+              ],
+              "expected": {
+                "labels": [
+                  "other"
+                ]
+              }
+            }
+          ],
+          "rules": []
+        }
+      ],
+      "sources": [
+        {
+          "file": "data/persuadee_scheme.docx",
+          "locator": "Persuadee"
+        },
+        {
+          "file": "data/AnnotatedData/readme.md",
+          "locator": "AnnotatedData, Dateibeschreibung"
+        }
+      ],
+      "source_notes": [
+        {
+          "text": "* Unit: Sentence in utterances",
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 14"
+          }
+        },
+        {
+          "text": "* ee_label_1: The most salient label for the persuadee side",
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 16"
+          }
+        },
+        {
+          "text": "* er_label_2: The 2nd most salient label for the persuadee side, most utterances don't have a second label",
+          "source": {
+            "file": "data/AnnotatedData/readme.md",
+            "locator": "CSV fields, line 18"
+          }
+        }
+      ],
+      "rules": []
+    }
+  ]
+}
